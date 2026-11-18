@@ -34,3 +34,5 @@ pnpm-debug.log*
 # coverage
 coverage
 *.sql
+
+/docs
