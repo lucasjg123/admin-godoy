@@ -7,7 +7,9 @@ import {
   IsPositive,
   IsBoolean,
   IsOptional,
+  IsIn,
 } from 'class-validator';
+import { MESES } from '../helpers/meses';
 
 export class CreateReciboDto {
   @IsInt()
@@ -23,6 +25,7 @@ export class CreateReciboDto {
   @IsArray()
   @ArrayMinSize(1)
   @IsString({ each: true })
+  @IsIn(MESES, { each: true, message: 'Mes inválido (Enero ... Diciembre)' })
   meses: string[];
 
   @IsString()

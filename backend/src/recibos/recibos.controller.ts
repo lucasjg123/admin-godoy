@@ -7,6 +7,8 @@ import {
   Param,
   Delete,
   Res,
+  Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { RecibosService } from './recibos.service';
 import { CreateReciboDto } from './dto/create-recibo.dto';
@@ -27,6 +29,15 @@ export class RecibosController {
     pdfDoc.info.Title = 'Recibo';
     pdfDoc.pipe(response);
     pdfDoc.end();
+  }
+
+  // Meses pagos del depto según la planilla: GET /recibos/pagos/12?anio=2026
+  @Get('pagos/:id_depto')
+  getEstadoPagos(
+    @Param('id_depto', ParseIntPipe) id_depto: number,
+    @Query('anio', ParseIntPipe) anio: number,
+  ) {
+    return this.recibosService.getEstadoPagos(id_depto, anio);
   }
 
   @Post('/send')

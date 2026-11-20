@@ -1,15 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import {
+  BadGatewayException,
+  GatewayTimeoutException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { CreateReciboDto } from './dto/create-recibo.dto';
 import { MailService } from 'src/mail/mail.service';
 import { PrinterService } from 'src/printer/printer.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { buildReciboTemplate } from './template/recibo.template';
 import { mapToReciboPdfData } from './helpers/map-recibo';
+import {
+  buildDeptoKey,
+  n8nErrorToException,
+  pagosToFront,
+} from './helpers/n8n';
 
-type DeptoConEdificio = Prisma.departamentosGetPayload<{
-  include: { edificios: true };
-}>;
+const N8N_TIMEOUT_MS = 10_000;
 
 @Injectable()
 export class RecibosService {
@@ -46,6 +55,21 @@ export class RecibosService {
     return this.printer.createPdf(docDefinition);
   }
 
+  // Meses pagos del depto según la planilla del edificio: { anio, pagos: { Enero: 'P.T. 5/10' } }
+  async getEstadoPagos(id_depto: number, anio: number) {
+    const { depto, sheetId } = await this.getDeptoConSheet(id_depto);
+
+    const res = await this.callN8n<{ pagos?: Record<string, string> }>(
+      'estado-pagos',
+      { sheetId, anio, depto: buildDeptoKey(depto) },
+    );
+
+    return { anio, pagos: pagosToFront(res?.pagos ?? {}) };
+  }
+
+  // Errores de n8n (mes ya pago, depto no encontrado, n8n caído...) se tiran como
+  // excepciones HTTP con el motivo puntual. Si el pago quedó registrado y solo falla
+  // el mail → 200 con email.success = false.
   async sendReciboByEmail(dto: CreateReciboDto) {
     const recibo = await this.create(dto);
     const pdfBuffer = await this.printer.bufferPdf(recibo);
@@ -54,26 +78,11 @@ export class RecibosService {
       where: { id_tit: dto.id_tit },
     });
 
-    const depto = await this.prisma.departamentos.findUnique({
-      where: { id_depto: dto.id_depto },
-      include: {
-        edificios: true,
-      },
-    });
-
-    // Primero registramos el pago en n8n: si algún mes ya estaba pago, no se envía el mail
-    const n8nResult = await this.sendPaymentNotificationToN8n(dto, depto);
-    if (!n8nResult.success) {
-      return {
-        success: false,
-        email: { success: false, error: null },
-        n8n: { success: false, error: n8nResult.error },
-      };
+    // período personalizado: no corresponde a meses de la planilla → solo mail
+    const pagoRegistrado = !dto.useCustomPeriodo;
+    if (pagoRegistrado) {
+      await this.registrarPago(dto);
     }
-
-    // Enviar email con validación
-    let emailSuccess = false;
-    let emailError: string | null = null;
 
     try {
       // await this.mailService.sendMail({
@@ -88,88 +97,88 @@ export class RecibosService {
       //     },
       //   ],
       // });
-      emailSuccess = true;
     } catch (error) {
-      emailError = error instanceof Error ? error.message : 'Error desconocido al enviar email';
+      const emailError =
+        error instanceof Error ? error.message : 'Error desconocido al enviar email';
       console.error('Error al enviar email:', emailError);
-      // el pago ya quedó registrado en n8n, solo falló el mail
+
+      // sin pago registrado, el mail era lo único → es un error
+      if (!pagoRegistrado) {
+        throw new InternalServerErrorException(
+          `No se pudo enviar el email: ${emailError}`,
+        );
+      }
+      // el pago ya quedó registrado en la planilla, solo falló el mail
       return {
-        success: false,
+        success: true,
+        pagoRegistrado,
         email: { success: false, error: emailError },
-        n8n: { success: true, error: null },
       };
     }
 
-    // Retornar estructura ordenada
     return {
       success: true,
-      email: { success: emailSuccess, error: emailError },
-      n8n: { success: true, error: null },
+      pagoRegistrado,
+      email: { success: true, error: null },
     };
   }
 
-  private async sendPaymentNotificationToN8n(
-    dto: CreateReciboDto,
-    depto: DeptoConEdificio | null,
-  ) {
-    // sin sheetId n8n no puede ubicar la planilla del edificio
-    const sheetId = depto?.edificios?.id_google_sheet;
+  private async registrarPago(dto: CreateReciboDto) {
+    const { depto, sheetId } = await this.getDeptoConSheet(dto.id_depto);
+    await this.callN8n('registrar-pago', {
+      sheetId,
+      anio: dto.anio,
+      depto: buildDeptoKey(depto),
+      meses: dto.meses,
+    });
+  }
+
+  // sin sheetId n8n no puede ubicar la planilla del edificio
+  private async getDeptoConSheet(id_depto: number) {
+    const depto = await this.prisma.departamentos.findUnique({
+      where: { id_depto },
+      include: { edificios: true },
+    });
+    if (!depto) throw new NotFoundException('Departamento no encontrado');
+
+    const sheetId = depto.edificios?.id_google_sheet;
     if (!sheetId) {
-      return {
-        success: false,
-        error: 'El edificio no tiene configurado id_google_sheet',
-      };
+      throw new UnprocessableEntityException(
+        'El edificio no tiene configurado id_google_sheet',
+      );
     }
+    return { depto, sheetId };
+  }
 
+  // POST a un webhook de n8n (cobranza/<path>). n8n responde { error } si falla.
+  private async callN8n<T = unknown>(path: string, payload: object): Promise<T> {
+    const baseUrl =
+      process.env.N8N_BASE_URL ?? 'http://n8n:5678/webhook/cobranza';
+
+    let response: Response;
     try {
-      const payload = {
-        sheetId,
-        anio: dto.anio,
-        depto: `${depto?.piso_depto} "${depto?.letra_depto}"`,
-        meses: dto.meses,
-        valorRegistro: 'PAGO',
-      };
-
-      console.log(
-        'Enviando notificación a n8n con payload:',
-        JSON.stringify(payload, null, 2),
-      );
-
-      const response = await fetch(
-        process.env.N8N_WEBHOOK_URL ??
-          'http://host.docker.internal:5678/webhook-test/cobranza/registrar-pago',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        },
-      );
-
-      if (!response.ok) {
-        // n8n responde { error: '...' } (ej: 409 si algún mes ya está pago)
-        const body = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        console.error(
-          `Error enviando notificación a n8n: ${response.status} ${response.statusText}`,
-          body,
-        );
-        return {
-          success: false,
-          error: body?.error ?? `Error n8n: ${response.statusText}`,
-        };
-      }
-
-      return { success: true, error: null };
+      response = await fetch(`${baseUrl}/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(N8N_TIMEOUT_MS),
+      });
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Error desconocido';
-      console.error('Error al conectar con n8n:', errorMsg);
-      return {
-        success: false,
-        error: `No se pudo conectar con n8n: ${errorMsg}`,
-      };
+      if (error instanceof Error && error.name === 'TimeoutError') {
+        throw new GatewayTimeoutException('n8n no respondió a tiempo');
+      }
+      console.error(`Error al conectar con n8n (${path}):`, error);
+      throw new BadGatewayException('No se pudo conectar con n8n');
     }
+
+    const body = (await response.json().catch(() => null)) as
+      | (T & { error?: string })
+      | null;
+
+    if (!response.ok) {
+      console.error(`n8n ${path} respondió ${response.status}:`, body);
+      throw n8nErrorToException(response.status, body?.error);
+    }
+    return body as T;
   }
 }
