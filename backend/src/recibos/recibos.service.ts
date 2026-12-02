@@ -141,7 +141,13 @@ export class RecibosService {
     });
     if (!depto) throw new NotFoundException('Departamento no encontrado');
 
-    const sheetId = depto.edificios?.id_google_sheet;
+    // Solo para pruebas: N8N_SHEET_ID_PRUEBA reemplaza la planilla de TODOS los
+    // edificios (ej. una copia), para no escribir en las planillas reales.
+    const sheetIdPrueba = process.env.N8N_SHEET_ID_PRUEBA;
+    if (sheetIdPrueba) {
+      console.warn(`N8N_SHEET_ID_PRUEBA activo: se usa la planilla ${sheetIdPrueba}`);
+    }
+    const sheetId = sheetIdPrueba || depto.edificios?.id_google_sheet;
     if (!sheetId) {
       throw new UnprocessableEntityException(
         'El edificio no tiene configurado id_google_sheet',

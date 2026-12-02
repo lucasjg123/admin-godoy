@@ -41,10 +41,15 @@ describe('RecibosService (n8n)', () => {
     fetchMock = jest.fn();
     global.fetch = fetchMock;
     process.env.N8N_BASE_URL = 'http://n8n-test/webhook/cobranza';
+    delete process.env.N8N_SHEET_ID_PRUEBA;
     jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    delete process.env.N8N_SHEET_ID_PRUEBA;
+    jest.restoreAllMocks();
+  });
 
   describe('getEstadoPagos', () => {
     it('llama a estado-pagos y devuelve los meses en formato front', async () => {
@@ -83,6 +88,30 @@ describe('RecibosService (n8n)', () => {
         UnprocessableEntityException,
       );
       expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('N8N_SHEET_ID_PRUEBA → usa esa planilla en vez de la del edificio', async () => {
+      process.env.N8N_SHEET_ID_PRUEBA = 'sheet-copia';
+      fetchMock.mockResolvedValue(n8nResponse(200, { pagos: {} }));
+
+      await service.getEstadoPagos(12, 2026);
+
+      const [, init] = fetchMock.mock.calls[0];
+      expect(JSON.parse(init.body).sheetId).toBe('sheet-copia');
+    });
+
+    it('N8N_SHEET_ID_PRUEBA → sirve aunque el edificio no tenga planilla', async () => {
+      process.env.N8N_SHEET_ID_PRUEBA = 'sheet-copia';
+      prisma.departamentos.findUnique.mockResolvedValue({
+        ...DEPTO,
+        edificios: { id_google_sheet: null },
+      });
+      fetchMock.mockResolvedValue(n8nResponse(200, { pagos: {} }));
+
+      await expect(service.getEstadoPagos(12, 2026)).resolves.toEqual({
+        anio: 2026,
+        pagos: {},
+      });
     });
 
     it('n8n 404 → NotFoundException con el motivo de n8n', async () => {
