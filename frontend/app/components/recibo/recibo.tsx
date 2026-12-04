@@ -17,6 +17,7 @@ import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { avisoEnvio } from '@/lib/pagos';
 
 type ReciboProps = {
   depto: Departamento;
@@ -84,7 +85,12 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
 
     if (!response?.success) return; // el error ya se muestra vía useToastError
 
-    toast.success('✅ Recibo enviado y pago registrado');
+    const aviso = avisoEnvio(response); // pago registrado pero falló el mail
+    if (aviso) {
+      toast.warning(aviso);
+    } else {
+      toast.success('✅ Recibo enviado y pago registrado');
+    }
     setConfirmOpen(false);
     onClose(); // cierra el dialog principal
   };
