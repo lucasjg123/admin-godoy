@@ -1,37 +1,31 @@
 import {
-  BadRequestException,
+  Body,
   Controller,
-  Post,
+  Get,
   Param,
   ParseIntPipe,
-  UploadedFile,
-  UseInterceptors,
+  Post,
+  Query,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { CobranzaService } from './cobranza.service';
+import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
 
 @Controller('cobranza')
 export class CobranzaController {
   constructor(private readonly cobranzaService: CobranzaService) {}
 
-  @Post('parse')
-  @UseInterceptors(FileInterceptor('file'))
-  async parse(@UploadedFile() file?: Express.Multer.File) {
-    if (!file) throw new BadRequestException('Debe adjuntar un archivo PDF');
-    if (file.mimetype !== 'application/pdf') throw new BadRequestException('El archivo debe ser un PDF');    
-
-    const cupones = await this.cobranzaService.parse(file.buffer);
-    return { total: cupones.length, cupones };
+  // Meses pagos del depto según la planilla: GET /cobranza/estado-pagos/12?anio=2026
+  @Get('estado-pagos/:id_depto')
+  getEstadoPagos(
+    @Param('id_depto', ParseIntPipe) id_depto: number,
+    @Query('anio', ParseIntPipe) anio: number,
+  ) {
+    return this.cobranzaService.getEstadoPagos(id_depto, anio);
   }
 
-  @Post('aplicar/edificio/:id_edif')
-  @UseInterceptors(FileInterceptor('file'))
-  async aplicar(
-    @UploadedFile() file: Express.Multer.File,
-    @Param('id_edif', ParseIntPipe) id_edif: number
-  ) {
-    if (!file) throw new BadRequestException('Debe adjuntar un archivo PDF');
-    if (file.mimetype !== 'application/pdf') throw new BadRequestException('El archivo debe ser un PDF');
-    return this.cobranzaService.aplicar(file.buffer, id_edif);
+  // "Enviar recibo": arma el recibo, registra el pago en la planilla y lo manda por mail
+  @Post('registrar-pago')
+  registrarPago(@Body() dto: CreateReciboDto) {
+    return this.cobranzaService.registrarPago(dto);
   }
 }

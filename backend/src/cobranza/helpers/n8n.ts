@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { departamentos } from '@prisma/client';
-import { MESES } from './meses';
+import { MESES } from 'src/recibos/helpers/meses';
 
 // Clave del depto en la columna DEPTO de la planilla, ej: 3 "B"
 export function buildDeptoKey(

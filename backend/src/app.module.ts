@@ -9,6 +9,7 @@ import { DepartamentosModule } from './departamentos/departamentos.module';
 import { TitularesModule } from './titulares/titulares.module';
 import { RecibosModule } from './recibos/recibos.module';
 import { CobranzaModule } from './cobranza/cobranza.module';
+import { ImportarExpensasModule } from './expensas/importar/importar-expensas.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { CobranzaModule } from './cobranza/cobranza.module';
     TitularesModule,
     RecibosModule,
     CobranzaModule,
+    ImportarExpensasModule,
   ],
 })
 export class AppModule {}

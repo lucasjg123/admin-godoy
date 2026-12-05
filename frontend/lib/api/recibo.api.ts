@@ -7,7 +7,7 @@ export type EstadoPagos = {
   pagos: Record<string, string>;
 };
 
-// Respuesta de POST /recibos/send (los errores llegan como ApiError)
+// Respuesta de POST /cobranza/registrar-pago (los errores llegan como ApiError)
 export type SendReciboResponse = {
   success: boolean;
   pagoRegistrado?: boolean;
@@ -22,14 +22,15 @@ export async function createRecibo(recibo: ReciboFormValues) {
   return data;
 }
 
+// "Enviar recibo": el back arma el recibo, registra el pago en la planilla y lo manda por mail
 export async function sendRecibo(recibo: ReciboFormValues) {
-  const { data } = await api.post<SendReciboResponse>('/recibos/send', recibo);
+  const { data } = await api.post<SendReciboResponse>('/cobranza/registrar-pago', recibo);
 
   return data;
 }
 
 export async function getEstadoPagos(id_depto: number, anio: number) {
-  const { data } = await api.get<EstadoPagos>(`/recibos/pagos/${id_depto}`, {
+  const { data } = await api.get<EstadoPagos>(`/cobranza/estado-pagos/${id_depto}`, {
     params: { anio },
   });
 

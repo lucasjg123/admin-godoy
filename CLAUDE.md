@@ -23,16 +23,16 @@ Un nombre = un concepto. Usar estos nombres en el código (módulos, rutas, func
 
 ## Mapa del back (módulos y endpoints)
 
-> ⚠️ Ordenamiento en curso (paso 5 del plan n8n, 2026-12-05). Hasta que se commitee, `cobranza/` sigue siendo la importación de expensas y lo de n8n está en `recibos/`.
-
 ```
 cobranza/                  estado y registro de pagos
   GET  /cobranza/estado-pagos/:id_depto?anio=2026
-  POST /cobranza/registrar-pago         orquestador: recibo PDF → planilla (n8n) → mail
-  planilla-pagos.service                todo lo de n8n (callN8n, sheetId del edificio)
+  POST /cobranza/registrar-pago         orquestador ("Enviar recibo"): recibo PDF → planilla (n8n) → mail
+  cobranza.service                      el orquestador; usa a recibos, planilla y mail
+  planilla-pagos.service                único lugar que habla con n8n (callN8n, sheetId del edificio)
 
 recibos/                   comprobante de cobranza
   POST /recibos                         PDF (vista previa / descarga)
+  recibos.service                       create() = PDF, createBuffer() = PDF en memoria para el mail
 
 expensas/
   GET   /edificios/:id_edif/expensas            (+ /depto/:id_depto, /pdf)

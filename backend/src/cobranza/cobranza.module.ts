@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
-import {CobranzaController} from './cobranza.controller';
+import { CobranzaController } from './cobranza.controller';
 import { CobranzaService } from './cobranza.service';
-import { GastosComunesModule } from 'src/gastos-comunes/gastos-comunes.module';
-import { DepartamentosModule } from 'src/departamentos/departamentos.module';
-import { ExpensasModule } from 'src/expensas/expensas.module';
+import { PlanillaPagosService } from './planilla-pagos.service';
+import { RecibosModule } from 'src/recibos/recibos.module';
+import { MailModule } from 'src/mail/mail.module';
 
+// Cobranza: estado y registro de pagos (planilla de Google vía n8n).
 @Module({
   controllers: [CobranzaController],
-  providers: [CobranzaService],
-  imports: [GastosComunesModule, DepartamentosModule, ExpensasModule],
+  providers: [CobranzaService, PlanillaPagosService],
+  imports: [RecibosModule, MailModule],
 })
 export class CobranzaModule {}
