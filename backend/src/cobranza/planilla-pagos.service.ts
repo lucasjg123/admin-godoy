@@ -6,7 +6,12 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { buildDeptoKey, n8nErrorToException, pagosToFront } from './helpers/n8n';
+import {
+  buildDeptoKey,
+  mesesToFront,
+  n8nErrorToException,
+  pagosToFront,
+} from './helpers/n8n';
 
 const N8N_TIMEOUT_MS = 10_000;
 
@@ -17,7 +22,7 @@ export class PlanillaPagosService {
   constructor(private prisma: PrismaService) {}
 
   // Meses pagos del depto según la planilla: { anio, pagos: { Enero: 'P.T. 5/10' } }
-  async consultarEstado(id_depto: number, anio: number) {
+  async consultar_estado(id_depto: number, anio: number) {
     const { depto, sheetId } = await this.getDeptoConSheet(id_depto);
 
     const res = await this.callN8n<{ pagos?: Record<string, string> }>(
@@ -29,17 +34,20 @@ export class PlanillaPagosService {
   }
 
   // Escribe P.T. d/M en los meses. n8n valida antes: si algún mes ya está pago → 409 y no escribe.
-  async registrar(id_depto: number, anio: string, meses: string[]) {
+  // Devuelve lo que quedó escrito: { meses: ['Enero'], valor: 'P.T. 8/12' }
+  async registrar_pago(id_depto: number, anio: string, meses: string[]) {
     const { depto, sheetId } = await this.getDeptoConSheet(id_depto);
-    await this.callN8n('registrar-pago', {
-      sheetId,
-      anio,
-      depto: buildDeptoKey(depto),
-      meses,
-    });
+    const res = await this.callN8n<{ registrados?: string[]; valor?: string }>(
+      'registrar-pago',
+      { sheetId, anio, depto: buildDeptoKey(depto), meses },
+    );
+    return {
+      meses: mesesToFront(res?.registrados ?? []),
+      valor: res?.valor ?? null,
+    };
   }
 
-  // sin sheetId n8n no puede ubicar la planilla del edificio
+  // buscamos el sheetId del edificio
   private async getDeptoConSheet(id_depto: number) {
     const depto = await this.prisma.departamentos.findUnique({
       where: { id_depto },
@@ -83,10 +91,12 @@ export class PlanillaPagosService {
       throw new BadGatewayException('No se pudo conectar con n8n');
     }
 
+    // traducimos el msj q nos da n8n
     const body = (await response.json().catch(() => null)) as
       | (T & { error?: string })
       | null;
 
+    // aca distinguimos si fue msj de error o exito
     if (!response.ok) {
       console.error(`n8n ${path} respondió ${response.status}:`, body);
       throw n8nErrorToException(response.status, body?.error);

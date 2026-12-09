@@ -46,13 +46,13 @@ describe('PlanillaPagosService (n8n)', () => {
     jest.restoreAllMocks();
   });
 
-  describe('consultarEstado', () => {
+  describe('consultar_estado', () => {
     it('llama a estado-pagos y devuelve los meses en formato front', async () => {
       fetchMock.mockResolvedValue(
         n8nResponse(200, { anio: 2026, depto: '3 "B"', pagos: { ENERO: 'P.T. 5/1' } }),
       );
 
-      await expect(service.consultarEstado(12, 2026)).resolves.toEqual({
+      await expect(service.consultar_estado(12, 2026)).resolves.toEqual({
         anio: 2026,
         pagos: { Enero: 'P.T. 5/1' },
       });
@@ -68,7 +68,7 @@ describe('PlanillaPagosService (n8n)', () => {
 
     it('depto inexistente en la base → 404 sin llamar a n8n', async () => {
       prisma.departamentos.findUnique.mockResolvedValue(null);
-      await expect(service.consultarEstado(99, 2026)).rejects.toThrow(
+      await expect(service.consultar_estado(99, 2026)).rejects.toThrow(
         new NotFoundException('Departamento no encontrado'),
       );
       expect(fetchMock).not.toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe('PlanillaPagosService (n8n)', () => {
         ...DEPTO,
         edificios: { id_google_sheet: null },
       });
-      await expect(service.consultarEstado(12, 2026)).rejects.toBeInstanceOf(
+      await expect(service.consultar_estado(12, 2026)).rejects.toBeInstanceOf(
         UnprocessableEntityException,
       );
       expect(fetchMock).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe('PlanillaPagosService (n8n)', () => {
       process.env.N8N_SHEET_ID_PRUEBA = 'sheet-copia';
       fetchMock.mockResolvedValue(n8nResponse(200, { pagos: {} }));
 
-      await service.consultarEstado(12, 2026);
+      await service.consultar_estado(12, 2026);
 
       const [, init] = fetchMock.mock.calls[0];
       expect(JSON.parse(init.body).sheetId).toBe('sheet-copia');
@@ -103,7 +103,7 @@ describe('PlanillaPagosService (n8n)', () => {
       });
       fetchMock.mockResolvedValue(n8nResponse(200, { pagos: {} }));
 
-      await expect(service.consultarEstado(12, 2026)).resolves.toEqual({
+      await expect(service.consultar_estado(12, 2026)).resolves.toEqual({
         anio: 2026,
         pagos: {},
       });
@@ -112,14 +112,14 @@ describe('PlanillaPagosService (n8n)', () => {
     it('n8n 404 → NotFoundException con el motivo de n8n', async () => {
       const motivo = 'El depto 3 "B" no está en la planilla de 2026';
       fetchMock.mockResolvedValue(n8nResponse(404, { error: motivo }));
-      await expect(service.consultarEstado(12, 2026)).rejects.toThrow(
+      await expect(service.consultar_estado(12, 2026)).rejects.toThrow(
         new NotFoundException(motivo),
       );
     });
 
     it('n8n caído → 502', async () => {
       fetchMock.mockRejectedValue(new TypeError('fetch failed'));
-      await expect(service.consultarEstado(12, 2026)).rejects.toThrow(
+      await expect(service.consultar_estado(12, 2026)).rejects.toThrow(
         new BadGatewayException('No se pudo conectar con n8n'),
       );
     });
@@ -128,19 +128,21 @@ describe('PlanillaPagosService (n8n)', () => {
       const timeout = new Error('timeout');
       timeout.name = 'TimeoutError';
       fetchMock.mockRejectedValue(timeout);
-      await expect(service.consultarEstado(12, 2026)).rejects.toBeInstanceOf(
+      await expect(service.consultar_estado(12, 2026)).rejects.toBeInstanceOf(
         GatewayTimeoutException,
       );
     });
   });
 
-  describe('registrar', () => {
+  describe('registrar_pago', () => {
     it('llama a registrar-pago con todos los meses', async () => {
       fetchMock.mockResolvedValue(
         n8nResponse(200, { registrados: ['ENERO', 'FEBRERO'], valor: 'P.T. 1/1' }),
       );
 
-      await service.registrar(12, '2026', ['Enero', 'Febrero']);
+      await expect(
+        service.registrar_pago(12, '2026', ['Enero', 'Febrero']),
+      ).resolves.toEqual({ meses: ['Enero', 'Febrero'], valor: 'P.T. 1/1' });
 
       const [url, init] = fetchMock.mock.calls[0];
       expect(url).toBe('http://n8n-test/webhook/cobranza/registrar-pago');
@@ -155,7 +157,7 @@ describe('PlanillaPagosService (n8n)', () => {
     it('mes ya pago (n8n 409) → ConflictException con el motivo', async () => {
       const motivo = 'Meses ya registrados: ENERO (P.T. 5/1)';
       fetchMock.mockResolvedValue(n8nResponse(409, { error: motivo }));
-      await expect(service.registrar(12, '2026', ['Enero'])).rejects.toThrow(
+      await expect(service.registrar_pago(12, '2026', ['Enero'])).rejects.toThrow(
         new ConflictException(motivo),
       );
     });

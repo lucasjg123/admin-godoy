@@ -27,6 +27,12 @@ export function pagosToFront(
   return result;
 }
 
+// n8n devuelve los meses registrados como en la planilla (ENERO); el front usa Enero.
+// Quedan en orden de calendario.
+export function mesesToFront(meses: string[]): string[] {
+  return MESES.filter((mes) => meses.includes(mes.toUpperCase()));
+}
+
 // Traduce el error de n8n ({ error: '...' }) a la excepción de Nest equivalente,
 // manteniendo el motivo puntual para mostrarlo en el front
 export function n8nErrorToException(

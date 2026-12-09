@@ -56,6 +56,7 @@ mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 - **Cobranza usa a recibos, nunca al revés.** Recibos no sabe nada de n8n ni de la planilla.
 - **Lo externo va en su propio service** (n8n, mail, PDF), así se encuentra rápido y se prueba aparte.
 - El front **nunca** llama directo a n8n: todo pasa por el back.
+- Los `POST` responden **201 Created**, el valor por defecto de Nest. No se fuerza 200 con `@HttpCode` (decidido el 2026-12-08).
 
 ## Comandos
 
@@ -66,6 +67,12 @@ mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 
 - ⚠️ **Las planillas de Google son producción** (pagos reales). Nunca borrar ni sobreescribir datos de deptos reales. Las pruebas de escritura van contra la copia "Ambar - PRUEBA" (`N8N_SHEET_ID_PRUEBA` en `backend/.env`).
 - `docs/` está ignorado por git: ahí quedan los planes y el workflow de n8n, solo locales.
+
+## Explicaciones guardadas
+
+Antes de volver a explicar uno de estos temas, leer el archivo y partir de ahí:
+
+- **Manejo de errores** (`try/catch`, cómo responde Nest, `callN8n` y sus 3 finales, cómo arma n8n el error, casos del mail en `registrarPago`): `docs/Manejo-de-errores.md`.
 
 ## Cómo trabajamos
 
@@ -78,3 +85,22 @@ mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 - **Importar expensas:** `parse` es tedioso para revisar cómo se leyó el PDF → mejorar. Revisar también qué toca `importar/edificio` (gasto común con el primer cupón + monto, vencimientos y nota de cada expensa).
 - Ordenar el front con el mismo vocabulario (ver `docs/Reorganizar-front.md`).
 - La API no tiene autenticación (ningún guard).
+- **Sacar n8n a su propio módulo** (charlado el 2026-12-08, sin apuro). Hoy la conexión con n8n (`callN8n`) vive dentro de `planilla-pagos.service` y `cobranza/helpers/n8n.ts` mezcla cosas de la planilla con cosas de n8n. **Hacerlo cuando otro módulo necesite n8n**, para no copiar `callN8n`. Cómo quedaría:
+  ```
+  n8n/                         (apoyo, como mail/ y printer/)
+    n8n.service.ts             call(path, body) = hoy callN8n + n8nErrorToException
+  cobranza/
+    planilla-pagos.service     usa n8nService.call(...); queda solo lo de la planilla
+    helpers/planilla.ts        (hoy n8n.ts) buildDeptoKey, pagosToFront
+  ```
+  Los tests se mueven con cada archivo. El comportamiento no cambia y el front no se toca.
+- **Revisar el DTO de `POST /cobranza/registrar-pago`** (`CreateReciboDto`, anotado el 2026-12-08, después de los diagramas). Puntos vistos: `anio` es texto con `MinLength(4)` (pasa `"abcd"`; en estado de pagos es un número); `customPeriodo` es opcional aunque `useCustomPeriodo` sea `true`; `meses` se exige también en período personalizado (¿el front lo manda igual?).
+- **Errores en expensas** (vistos el 2026-12-08, son anteriores). `sendOneExpensaByEmail` atrapa todo y responde 201 con `success: false`, y está bien porque se usa en bucle para el envío masivo. Pero:
+  1. Si la expensa no existe, lanza `throw new Error(...)` fuera del `try` → 500 genérico. Debería ser `NotFoundException` (404).
+  2. Sin emails responde `{ success: false, message }` y cuando falla `{ success: false, error }`: dos formas distintas para el front.
+  3. `update` convierte cualquier error de Prisma en "Expensa no encontrada" (404), aunque el problema sea otro.
+- **Dudas sobre cobranza** (anotadas el 2026-12-08, para ver después):
+  1. **¿Por qué estado de pagos "asume" 2026?** En el back, el año llega por query (`?anio=`, con `ParseIntPipe`); el 2026 aparece solo en comentarios y en el diagrama como ejemplo. Falta revisar de dónde sale el año en el front (¿está fijo o es el año actual?).
+  2. **Un solo tipo de `return` en `registrarPago`:** hoy TypeScript ve dos formas (`email.error: string` en el catch y `null` al final). Ver si conviene anotar `email` como `{ success: boolean; error: string | null }` para que quede una sola.
+  3. **¿`registrarPago` está muy cargado?** Hoy arma el PDF, busca el titular, registra en la planilla, manda el mail y decide la respuesta. Ver si conviene delegar más (por ejemplo, armar y mandar el mail del recibo en un método aparte).
+- **Mensaje de éxito con lo que registró n8n** (anotado el 2026-12-08, para cuando se haga el mensaje de éxito en el front). Cuando registra bien, n8n devuelve `{ registrados: ['ENERO', ...], valor: 'P.T. 8/12' }`, pero hoy `planilla.registrar()` lo descarta. La idea es devolverlo en la respuesta de `POST /cobranza/registrar-pago` y que el front muestre, por ejemplo, "Registrado ENERO, FEBRERO con P.T. 8/12".

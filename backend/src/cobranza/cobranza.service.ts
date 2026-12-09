@@ -5,26 +5,30 @@ import { RecibosService } from 'src/recibos/recibos.service';
 import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
 import { PlanillaPagosService } from './planilla-pagos.service';
 
+// Resultado del registro en la planilla. En período personalizado no se registra:
+// success = false y error = null. Si el registro falla se lanza la excepción (no llega acá).
+type RegistroPago = {
+  success: boolean;
+  error: string | null;
+  meses?: string[]; // ['Enero', 'Febrero']
+  valor?: string | null; // 'P.T. 8/12'
+};
+
 // Cobranza: quién pagó qué mes. Usa a recibos (el comprobante), nunca al revés.
 @Injectable()
 export class CobranzaService {
   constructor(
     private prisma: PrismaService,
     private readonly recibos: RecibosService,
-    private readonly planilla: PlanillaPagosService,
+    private readonly planillaPagos: PlanillaPagosService,
     private readonly mailService: MailService,
   ) {}
 
   getEstadoPagos(id_depto: number, anio: number) {
-    return this.planilla.consultarEstado(id_depto, anio);
+    return this.planillaPagos.consultar_estado(id_depto, anio);
   }
 
-  // Orquestador de "Enviar recibo": 1. arma el recibo → 2. registra el pago en la
-  // planilla → 3. lo manda por mail. El PDF va primero: si falla, no queda un pago
-  // registrado sin recibo.
-  // Errores de n8n (mes ya pago, depto no encontrado, n8n caído...) se tiran como
-  // excepciones HTTP con el motivo puntual. Si el pago quedó registrado y solo falla
-  // el mail → 200 con email.success = false.
+  // Registra un pago en la planilla y envía un email con el recibo.
   async registrarPago(dto: CreateReciboDto) {
     const pdfBuffer = await this.recibos.createBuffer(dto);
 
@@ -32,10 +36,16 @@ export class CobranzaService {
       where: { id_tit: dto.id_tit },
     });
 
-    // período personalizado: no corresponde a meses de la planilla → solo mail
-    const pagoRegistrado = !dto.useCustomPeriodo;
-    if (pagoRegistrado) {
-      await this.planilla.registrar(dto.id_depto, dto.anio, dto.meses);
+    // si no es periodo personalizado registramos el pago en la planilla.
+    // Si falla (ej. mes ya pago → 409) se corta acá: no se manda el mail.
+    let registro_pagos: RegistroPago = { success: false, error: null };
+    if (!dto.useCustomPeriodo) {
+      const { meses, valor } = await this.planillaPagos.registrar_pago(
+        dto.id_depto,
+        dto.anio,
+        dto.meses,
+      );
+      registro_pagos = { success: true, error: null, meses, valor };
     }
 
     try {
@@ -57,7 +67,7 @@ export class CobranzaService {
       console.error('Error al enviar email:', emailError);
 
       // sin pago registrado, el mail era lo único → es un error
-      if (!pagoRegistrado) {
+      if (!registro_pagos.success) {
         throw new InternalServerErrorException(
           `No se pudo enviar el email: ${emailError}`,
         );
@@ -65,14 +75,14 @@ export class CobranzaService {
       // el pago ya quedó registrado en la planilla, solo falló el mail
       return {
         success: true,
-        pagoRegistrado,
+        registro_pagos,
         email: { success: false, error: emailError },
       };
     }
 
     return {
       success: true,
-      pagoRegistrado,
+      registro_pagos,
       email: { success: true, error: null },
     };
   }

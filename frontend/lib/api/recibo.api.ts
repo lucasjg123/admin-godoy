@@ -10,7 +10,13 @@ export type EstadoPagos = {
 // Respuesta de POST /cobranza/registrar-pago (los errores llegan como ApiError)
 export type SendReciboResponse = {
   success: boolean;
-  pagoRegistrado?: boolean;
+  // registro en la planilla; en período personalizado success = false (no se registra)
+  registro_pagos?: {
+    success: boolean;
+    error: string | null;
+    meses?: string[]; // ['Enero', 'Febrero']
+    valor?: string | null; // 'P.T. 8/12'
+  };
   email?: { success: boolean; error?: string };
 };
 

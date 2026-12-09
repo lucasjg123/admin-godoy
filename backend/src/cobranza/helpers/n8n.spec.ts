@@ -4,7 +4,12 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { buildDeptoKey, n8nErrorToException, pagosToFront } from './n8n';
+import {
+  buildDeptoKey,
+  mesesToFront,
+  n8nErrorToException,
+  pagosToFront,
+} from './n8n';
 
 describe('buildDeptoKey', () => {
   it('arma la clave de la columna DEPTO', () => {
@@ -29,6 +34,16 @@ describe('pagosToFront', () => {
 
   it('sin pagos devuelve objeto vacío', () => {
     expect(pagosToFront({})).toEqual({});
+  });
+});
+
+describe('mesesToFront', () => {
+  it('pasa los meses al formato del front, en orden de calendario', () => {
+    expect(mesesToFront(['MARZO', 'ENERO'])).toEqual(['Enero', 'Marzo']);
+  });
+
+  it('ignora lo que no es un mes', () => {
+    expect(mesesToFront(['ENERO', 'DEPTO'])).toEqual(['Enero']);
   });
 });
 
