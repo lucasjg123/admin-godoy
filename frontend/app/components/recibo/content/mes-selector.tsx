@@ -1,5 +1,5 @@
 import { useFormContext } from 'react-hook-form';
-import { ReciboFormValues } from '@/lib/schemas/recibo.schema';
+import { ReciboFormValues } from '@/api/recibos/recibo.schema';
 import { mesesLista } from '@/types/meses';
 
 const MesSelector = () => {

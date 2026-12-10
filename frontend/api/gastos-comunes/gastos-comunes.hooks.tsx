@@ -1,8 +1,8 @@
 import {
   getGastoComunByEdificio,
   updateGastoComunByEdificio,
-} from '@/lib/api/gasto-comun.api';
-import { GastoComun, UpdateGastoComun } from '@/lib/schemas/gasto-comun.schema';
+} from '@/api/gastos-comunes/gastos-comunes.api';
+import { GastoComun, UpdateGastoComun } from '@/api/gastos-comunes/gasto-comun.schema';
 import { useEffect, useState } from 'react';
 
 export function useGetGastoComun(id_edif: number | null) {

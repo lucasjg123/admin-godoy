@@ -13,7 +13,7 @@ import {
 import { SearchFilters } from '@/types/search.types';
 import { useEffect, useRef, useState } from 'react';
 
-import { useEdificios } from '@/hooks/use-edificios';
+import { useEdificios } from '@/api/edificios/edificios.hooks';
 
 type MenuProps = {
   onSearch: (filters: SearchFilters) => void;

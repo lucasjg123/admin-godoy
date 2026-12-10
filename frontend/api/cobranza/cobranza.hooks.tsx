@@ -1,32 +1,8 @@
-import {
-  createRecibo,
-  getEstadoPagos,
-  sendRecibo,
-} from '@/lib/api/recibo.api';
-import { getErrorMessage } from '@/lib/api/api-error';
-import { mesesPagosDe } from '@/lib/pagos';
-import { ReciboFormValues } from '@/lib/schemas/recibo.schema';
+import { getEstadoPagos, sendRecibo } from './cobranza.api';
+import { getErrorMessage } from '@/api/api-error';
+import { mesesPagosDe } from './pagos';
+import { ReciboFormValues } from '@/api/recibos/recibo.schema';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
-export function useCreateRecibo() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const create = async (recibo: ReciboFormValues) => {
-    setLoading(true);
-    setError(null);
-    try {
-      return await createRecibo(recibo);
-    } catch (err) {
-      setError('Error al generar recibo');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return { create, loading, error };
-}
 
 export function useSendRecibo() {
   const [loading, setLoading] = useState(false);

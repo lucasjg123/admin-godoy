@@ -1,5 +1,5 @@
-import { EdificioList, edificioListSchema } from '../schemas/edificio.schema';
-import { api } from './axios';
+import { EdificioList, edificioListSchema } from './edificio.schema';
+import { api } from '@/api/axios';
 
 export async function getEdificios(): Promise<EdificioList> {
   const { data } = await api.get(`/edificios`);

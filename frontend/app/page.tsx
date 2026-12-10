@@ -3,9 +3,9 @@
 import { Card } from '@/components/ui/card';
 import Menu from './components/menu';
 import Tabla from './components/tabla';
-import { useSearchDepartamentos } from '@/hooks/use-departamentos';
+import { useSearchDepartamentos } from '@/api/departamentos/departamentos.hooks';
 import { useState } from 'react';
-import { Departamento } from '@/lib/schemas/departamento.schema';
+import { Departamento } from '@/api/departamentos/departamento.schema';
 import Recibo from './components/recibo/recibo';
 import Panel from './components/panel/panel';
 import { toast } from 'sonner';

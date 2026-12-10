@@ -1,12 +1,12 @@
 import { Card } from '@/components/ui/card';
-import { Expensa, expensaUpdateSchema } from '@/lib/schemas/expensa.schema';
+import { Expensa, expensaUpdateSchema } from '@/api/expensas/expensa.schema';
 import ExpensaHeader from './header';
 import ExpensaContent from './content';
 import ExpensaFooter from './footer';
 import { useState } from 'react';
 import ModalSend from '../panel/modal/modal-send';
 import { useToastError } from '@/hooks/use-toast-error';
-import { useUpdateExpensa } from '../../../../hooks/use-expensas';
+import { useUpdateExpensa } from '@/api/expensas/expensas.hooks';
 import { toast } from 'sonner';
 
 export function ExpensaCard({ expensa }: { expensa: Expensa }) {

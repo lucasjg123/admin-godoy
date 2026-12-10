@@ -1,6 +1,6 @@
-import { getExpensaByDepto, getExpensasByEdificio, sendExpensas, updateExpensas } from '@/lib/api/expensa.api';
-import { ExpensaList, ExpensaUpdate } from '@/lib/schemas/expensa.schema';
-import { useExpensasStore } from '@/stores/expensa-store';
+import { getExpensaByDepto, getExpensasByEdificio, sendExpensas, updateExpensas } from '@/api/expensas/expensas.api';
+import { ExpensaList, ExpensaUpdate } from '@/api/expensas/expensa.schema';
+import { useExpensasStore } from '@/api/expensas/expensas.store';
 import { useEffect, useState } from 'react';
 
 export function useExpensas(id_edif: number | null) {

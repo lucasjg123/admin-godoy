@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { edificioSchema } from './edificio.schema';
+import { edificioSchema } from '@/api/edificios/edificio.schema';
 import { departamentoTitularSchema } from './departamento-titular.schema';
 
 export const departamentoSchema = z.object({

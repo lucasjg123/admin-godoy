@@ -2,8 +2,8 @@ import {
   createTitular,
   removeTitular,
   updateTitular,
-} from '@/lib/api/titulares.api';
-import { CreateTitular, UpdateTitular } from '@/lib/schemas/titulares.schema';
+} from '@/api/titulares/titulares.api';
+import { CreateTitular, UpdateTitular } from '@/api/titulares/titular.schema';
 import { useState } from 'react';
 
 export function useCreateTitular() {

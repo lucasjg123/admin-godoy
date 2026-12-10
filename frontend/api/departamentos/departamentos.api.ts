@@ -3,8 +3,8 @@ import {
   departamentoListSchema,
   DepartamentoSinEdificio,
   departamentoSinEdificioSchema,
-} from '../schemas/departamento.schema';
-import { api } from './axios';
+} from './departamento.schema';
+import { api } from '@/api/axios';
 import { SearchFilters } from '@/types/search.types';
 
 export async function getDepartamentos(

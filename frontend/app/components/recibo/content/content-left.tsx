@@ -1,7 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 import MesSelector from './mes-selector';
-import { ReciboFormValues } from '@/lib/schemas/recibo.schema';
-import { Titular } from '@/lib/schemas/titulares.schema';
+import { ReciboFormValues } from '@/api/recibos/recibo.schema';
+import { Titular } from '@/api/titulares/titular.schema';
 
 type Props = {
   titular: Titular;

@@ -1,5 +1,5 @@
 import { CardHeader, CardTitle } from '@/components/ui/card';
-import { Expensa } from '@/lib/schemas/expensa.schema';
+import { Expensa } from '@/api/expensas/expensa.schema';
 
 const ExpensaHeader = ({ expensa }: { expensa: Expensa }) => {
   return (

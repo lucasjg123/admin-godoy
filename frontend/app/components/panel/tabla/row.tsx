@@ -9,8 +9,8 @@ import {
 } from '@/components/ui/select';
 import FormInput from '@/components/form-input';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Titular, CreateTitular } from '@/lib/schemas/titulares.schema';
-import { titularRolEnum } from '@/lib/schemas/titularRolEnum.schema';
+import { Titular, CreateTitular } from '@/api/titulares/titular.schema';
+import { titularRolEnum } from '@/api/titulares/titular-rol.schema';
 
 type Props = {
   titular: Titular;

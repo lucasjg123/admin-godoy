@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Departamento } from '@/lib/schemas/departamento.schema';
+import { Departamento } from '@/api/departamentos/departamento.schema';
 
 type TablaProps = {
   data: Departamento[];

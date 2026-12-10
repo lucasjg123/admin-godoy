@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useEdificioStore } from '@/stores/edificio-store';
-import { useEdificios } from '@/hooks/use-edificios';
+import { useEdificios } from '@/api/edificios/edificios.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 
 export const SelectEdificios = () => {

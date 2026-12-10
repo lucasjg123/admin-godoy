@@ -1,5 +1,5 @@
 import { mesesLista } from '@/types/meses';
-import type { SendReciboResponse } from './api/recibo.api';
+import type { SendReciboResponse } from './cobranza.api';
 
 // Meses pagos en el orden del año (Enero…Diciembre), ignorando claves que no sean meses
 export function mesesPagosDe(pagos: Record<string, string>) {

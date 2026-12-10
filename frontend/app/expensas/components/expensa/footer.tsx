@@ -1,6 +1,6 @@
 import { CardFooter } from '@/components/ui/card';
 import { formatShortDate, formatMoney } from '@/lib/formats';
-import { Expensa } from '@/lib/schemas/expensa.schema';
+import { Expensa } from '@/api/expensas/expensa.schema';
 import { MoneyTable } from './money-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

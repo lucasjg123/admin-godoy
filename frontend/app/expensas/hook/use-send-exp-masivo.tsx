@@ -1,8 +1,8 @@
 // app/expensas/hooks/use-send-expensas-masivo.tsx
 'use client';
 
-import { sendExpensas } from '@/lib/api/expensa.api';
-import { ExpensaList } from '@/lib/schemas/expensa.schema';
+import { sendExpensas } from '@/api/expensas/expensas.api';
+import { ExpensaList } from '@/api/expensas/expensa.schema';
 import { useCallback, useRef, useState } from 'react';
 
 export type SendProgressEvent = {

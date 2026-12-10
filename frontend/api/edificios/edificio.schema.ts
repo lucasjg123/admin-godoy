@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { gastoComunSchema } from './gasto-comun.schema';
+import { gastoComunSchema } from '@/api/gastos-comunes/gasto-comun.schema';
 
 export const edificioSchema = z.object({
   id_edif: z.number().int(),

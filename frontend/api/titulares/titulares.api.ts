@@ -3,8 +3,8 @@ import {
   Titular,
   titularSchema,
   UpdateTitular,
-} from '../schemas/titulares.schema';
-import { api } from './axios';
+} from './titular.schema';
+import { api } from '@/api/axios';
 
 export async function updateTitular(
   id_tit: number,

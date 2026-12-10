@@ -6,7 +6,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import Tabla from './tabla/tabla';
-import { Departamento } from '@/lib/schemas/departamento.schema';
+import { Departamento } from '@/api/departamentos/departamento.schema';
 
 type Props = {
   depto: Departamento;

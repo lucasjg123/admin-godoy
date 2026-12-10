@@ -6,11 +6,11 @@ import { useEdificioStore } from '@/stores/edificio-store';
 import {
   useGetGastoComun,
   useUpdateGastoComun,
-} from '../../hooks/use-gastoscomunes';
+} from '@/api/gastos-comunes/gastos-comunes.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
-import { useExpensasStore } from '@/stores/expensa-store';
-import { updateGastoComunSchema } from '@/lib/schemas/gasto-comun.schema';
+import { useExpensasStore } from '@/api/expensas/expensas.store';
+import { updateGastoComunSchema } from '@/api/gastos-comunes/gasto-comun.schema';
 import { useState } from 'react';
 import ModalSend from './modal/modal-send';
 

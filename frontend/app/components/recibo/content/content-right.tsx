@@ -1,9 +1,9 @@
 import { useFormContext } from 'react-hook-form';
-import { ReciboFormValues } from '@/lib/schemas/recibo.schema';
-import { Titular } from '@/lib/schemas/titulares.schema';
+import { ReciboFormValues } from '@/api/recibos/recibo.schema';
+import { Titular } from '@/api/titulares/titular.schema';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
-import { useExpensa } from '@/hooks/use-expensas';
+import { useExpensa } from '@/api/expensas/expensas.hooks';
 import { useEdificioStore } from '@/stores/edificio-store';
 
 type Props = {

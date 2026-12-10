@@ -6,18 +6,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Departamento } from '@/lib/schemas/departamento.schema';
+import { Departamento } from '@/api/departamentos/departamento.schema';
 import { useForm, FormProvider } from 'react-hook-form';
 import ReciboFooter from './recibo-footer';
 import ReciboContent from './recibo-content';
-import { ReciboFormValues, reciboSchema } from '@/lib/schemas/recibo.schema';
+import { ReciboFormValues, reciboSchema } from '@/api/recibos/recibo.schema';
 import { periodoPorDefecto } from '@/lib/periodo';
-import { useCreateRecibo, useSendRecibo } from '@/hooks/use-recibo';
+import { useCreateRecibo } from '@/api/recibos/recibos.hooks';
+import { useSendRecibo } from '@/api/cobranza/cobranza.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { resultadoEnvio } from '@/lib/pagos';
+import { resultadoEnvio } from '@/api/cobranza/pagos';
 
 type ReciboProps = {
   depto: Departamento;

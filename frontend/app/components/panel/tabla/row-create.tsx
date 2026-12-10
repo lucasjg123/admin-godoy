@@ -8,8 +8,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import FormInput from '@/components/form-input';
-import { CreateTitular } from '@/lib/schemas/titulares.schema';
-import { titularRolEnum } from '@/lib/schemas/titularRolEnum.schema';
+import { CreateTitular } from '@/api/titulares/titular.schema';
+import { titularRolEnum } from '@/api/titulares/titular-rol.schema';
 
 type Props = {
   formData: CreateTitular;

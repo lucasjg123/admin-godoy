@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { departamentoSchema } from './departamento.schema';
+import { departamentoSchema } from '@/api/departamentos/departamento.schema';
 
 export const expensaSchema = z.object({
   id_exp: z.number().int(),

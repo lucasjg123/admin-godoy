@@ -1,5 +1,5 @@
-import { getEdificios } from '@/lib/api/edificio.api';
-import { EdificioList } from '@/lib/schemas/edificio.schema';
+import { getEdificios } from '@/api/edificios/edificios.api';
+import { EdificioList } from '@/api/edificios/edificio.schema';
 import { useEffect, useState } from 'react';
 
 export function useEdificios() {

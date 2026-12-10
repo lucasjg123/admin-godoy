@@ -1,5 +1,5 @@
-import { ReciboFormValues } from '../schemas/recibo.schema';
-import { api } from './axios';
+import { api } from '@/api/axios';
+import { ReciboFormValues } from '@/api/recibos/recibo.schema';
 
 // Meses pagos del depto en el año, con lo escrito en la planilla (ej. { Enero: 'P.T. 5/10' })
 export type EstadoPagos = {
@@ -17,14 +17,6 @@ export type SendReciboResponse = {
   } | null;
   email: { success: boolean; error: string | null };
 };
-
-export async function createRecibo(recibo: ReciboFormValues) {
-  const { data } = await api.post('/recibos/vista-previa', recibo, {
-    responseType: 'blob',
-  });
-
-  return data;
-}
 
 // "Enviar recibo": el back arma el recibo, registra el pago en la planilla y lo manda por mail
 export async function sendRecibo(recibo: ReciboFormValues) {

@@ -7,18 +7,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useGetDepartamento } from '@/hooks/use-departamentos';
+import { useGetDepartamento } from '@/api/departamentos/departamentos.hooks';
 import { useState } from 'react';
 import {
   CreateTitular,
   createTitularSchema,
   Titular,
-} from '@/lib/schemas/titulares.schema';
+} from '@/api/titulares/titular.schema';
 import {
   useCreateTitular,
   useRemoveTitular,
   useUpdateTitular,
-} from '@/hooks/use-titulares';
+} from '@/api/titulares/titulares.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';

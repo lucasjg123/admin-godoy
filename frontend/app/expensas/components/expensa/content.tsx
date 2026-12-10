@@ -1,6 +1,6 @@
 import { CardContent } from '@/components/ui/card';
 import ExpensaForm from './form';
-import { Expensa } from '@/lib/schemas/expensa.schema';
+import { Expensa } from '@/api/expensas/expensa.schema';
 import { formatMoney, formatPreviousMonth } from '@/lib/formats';
 import { MoneyRow } from './money-row';
 import { MoneyTable } from './money-table';

@@ -1,4 +1,4 @@
-import { titularSchema } from './titulares.schema';
+import { titularSchema } from '@/api/titulares/titular.schema';
 import z from 'zod';
 
 export const departamentoTitularSchema = z.object({

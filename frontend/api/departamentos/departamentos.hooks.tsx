@@ -1,11 +1,11 @@
 import {
   getDepartamentoById,
   getDepartamentos,
-} from '@/lib/api/departamentos.api';
+} from '@/api/departamentos/departamentos.api';
 import {
   DepartamentoList,
   DepartamentoSinEdificio,
-} from '@/lib/schemas/departamento.schema';
+} from '@/api/departamentos/departamento.schema';
 import { SearchFilters } from '@/types/search.types';
 import { useEffect, useState } from 'react';
 

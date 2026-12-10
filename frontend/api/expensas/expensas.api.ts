@@ -1,4 +1,4 @@
-import { api } from './axios';
+import { api } from '@/api/axios';
 import {
   Expensa,
   ExpensaList,
@@ -6,7 +6,7 @@ import {
   expensaSchema,
   ExpensaUpdate,
   expensaUpdateSchema,
-} from '../schemas/expensa.schema';
+} from './expensa.schema';
 
 export async function getExpensasByEdificio(
   id_edif: number

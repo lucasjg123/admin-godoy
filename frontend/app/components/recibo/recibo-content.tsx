@@ -1,4 +1,4 @@
-import { Departamento } from '@/lib/schemas/departamento.schema';
+import { Departamento } from '@/api/departamentos/departamento.schema';
 import ContentLeft from './content/content-left';
 import ContentRight from './content/content-right';
 

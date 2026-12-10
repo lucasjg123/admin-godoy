@@ -1,4 +1,4 @@
-import { ExpensaList } from '@/lib/schemas/expensa.schema';
+import { ExpensaList } from '@/api/expensas/expensa.schema';
 import { create } from 'zustand';
 
 type ExpensasStore = {

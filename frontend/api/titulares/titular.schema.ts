@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { titularRolEnum } from './titularRolEnum.schema';
+import { titularRolEnum } from './titular-rol.schema';
 
 export const titularSchema = z.object({
   id_tit: z.number().int(),

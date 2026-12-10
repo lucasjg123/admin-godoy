@@ -1,6 +1,6 @@
 // modal-send.tsx - Version actualizada
 import { useSendExpensasMasivo } from '@/app/expensas/hook/use-send-exp-masivo';
-import { useExpensas, useSendExpensas } from '@/hooks/use-expensas';
+import { useExpensas, useSendExpensas } from '@/api/expensas/expensas.hooks';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
