@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   IsString,
   Matches,
+  MaxLength,
   Min,
   Max,
   ValidateIf,
@@ -51,5 +52,6 @@ export class CreateReciboDto {
   @ValidateIf((o: CreateReciboDto) => !!o.useCustomPeriodo)
   @IsString({ message: CUSTOM_OBLIGATORIO })
   @Matches(/\S/, { message: CUSTOM_OBLIGATORIO })
+  @MaxLength(100, { message: 'customPeriodo: máximo 100 caracteres' })
   customPeriodo?: string;
 }

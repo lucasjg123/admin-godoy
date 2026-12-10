@@ -12,12 +12,15 @@ export const reciboSchema = z
     anio: z.number(ANIO_INVALIDO).int(ANIO_INVALIDO).min(ANIO_MIN, ANIO_INVALIDO).max(ANIO_MAX, ANIO_INVALIDO),
     // obligatorio solo en período normal (ver superRefine)
     meses: z.array(z.string()).optional(),
-    mensaje: z.string().min(5, 'Escribir cuerpo del correo'),
+    mensaje: z
+      .string()
+      .min(5, 'Escribir cuerpo del correo')
+      .max(250, 'Máximo 250 caracteres'),
     monto: z
       .number('Debe ingresar un monto')
       .positive('El monto debe ser mayor a 0'),
     useCustomPeriodo: z.boolean(),
-    customPeriodo: z.string().optional(),
+    customPeriodo: z.string().max(100, 'Máximo 100 caracteres').optional(),
   })
   .superRefine((data, ctx) => {
     if (data.useCustomPeriodo) {

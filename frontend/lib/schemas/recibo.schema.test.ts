@@ -42,4 +42,12 @@ describe('reciboSchema', () => {
       'customPeriodo',
     ]);
   });
+
+  it('largos máximos: customPeriodo 100 y mensaje 250', () => {
+    const custom = { ...recibo, useCustomPeriodo: true };
+    expect(camposConError({ ...custom, customPeriodo: 'x'.repeat(100) })).toEqual([]);
+    expect(camposConError({ ...custom, customPeriodo: 'x'.repeat(101) })).toEqual(['customPeriodo']);
+    expect(camposConError({ ...recibo, mensaje: 'x'.repeat(250) })).toEqual([]);
+    expect(camposConError({ ...recibo, mensaje: 'x'.repeat(251) })).toEqual(['mensaje']);
+  });
 });

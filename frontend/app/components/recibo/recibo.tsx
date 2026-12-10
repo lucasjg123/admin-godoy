@@ -11,7 +11,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import ReciboFooter from './recibo-footer';
 import ReciboContent from './recibo-content';
 import { ReciboFormValues, reciboSchema } from '@/lib/schemas/recibo.schema';
-import { mesesLista } from '@/types/meses';
+import { periodoPorDefecto } from '@/lib/periodo';
 import { useCreateRecibo, useSendRecibo } from '@/hooks/use-recibo';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
@@ -29,17 +29,9 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const titular = depto.departamentos_titulares[0].titulares;
   const now = new Date();
-  const currentYear = now.getFullYear();
   const hour = now.getHours();
-  const previousMonthIndex = new Date(
-    now.getFullYear(),
-    now.getMonth() - 1
-  ).getMonth();
-  // const defaultMonth = mesesLista[previousMonthIndex];
-  const defaultMonth =
-    depto.id_edif === 5 || depto.id_edif === 6
-      ? mesesLista[now.getMonth()]
-      : mesesLista[previousMonthIndex];
+  // mes y año por defecto (en enero, el mes anterior es Diciembre del año pasado)
+  const { mes: defaultMonth, anio: defaultAnio } = periodoPorDefecto(now, depto.id_edif);
   const saludo = hour < 12 ? 'Buenos días' : 'Buenas tardes';
 
   const methods = useForm<ReciboFormValues>({
@@ -47,7 +39,7 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
     defaultValues: {
       id_depto: depto.id_depto,
       id_tit: titular.id_tit,
-      anio: currentYear,
+      anio: defaultAnio,
       meses: [defaultMonth],
       mensaje: `${saludo} ${titular.nom_tit}, ¿cómo estás?. Te envío el recibo de pago.\nMuchas gracias! Saludos!!`,
       useCustomPeriodo: false,

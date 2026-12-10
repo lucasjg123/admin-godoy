@@ -103,4 +103,38 @@ describe('DTOs de recibo y registrar-pago', () => {
       },
     );
   });
+
+  describe('largos máximos', () => {
+    const custom = { ...recibo, useCustomPeriodo: true };
+
+    it('customPeriodo: 100 OK, 101 → error', () => {
+      expect(
+        camposConError(CreateReciboDto, {
+          ...custom,
+          customPeriodo: 'x'.repeat(100),
+        }),
+      ).toEqual([]);
+      expect(
+        camposConError(CreateReciboDto, {
+          ...custom,
+          customPeriodo: 'x'.repeat(101),
+        }),
+      ).toEqual(['customPeriodo']);
+    });
+
+    it('mensaje: 250 OK, 251 → error', () => {
+      expect(
+        camposConError(RegistrarPagoDto, {
+          ...recibo,
+          mensaje: 'x'.repeat(250),
+        }),
+      ).toEqual([]);
+      expect(
+        camposConError(RegistrarPagoDto, {
+          ...recibo,
+          mensaje: 'x'.repeat(251),
+        }),
+      ).toEqual(['mensaje']);
+    });
+  });
 });
