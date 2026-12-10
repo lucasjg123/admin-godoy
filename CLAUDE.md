@@ -82,6 +82,8 @@ Antes de volver a explicar uno de estos temas, leer el archivo y partir de ahí:
 
 ## Pendientes estructurales
 
+> **En curso (2026-12-09):** bloque de cambios de cobranza/recibos (DTO, nombres de recibos, respuesta de registrar-pago). Plan, decisiones y dudas en `docs/Bloque-cobranza-recibos.md`: es la fuente de verdad, leerlo antes de seguir.
+
 - **Importar expensas:** `parse` es tedioso para revisar cómo se leyó el PDF → mejorar. Revisar también qué toca `importar/edificio` (gasto común con el primer cupón + monto, vencimientos y nota de cada expensa).
 - Ordenar el front con el mismo vocabulario (ver `docs/Reorganizar-front.md`).
 - La API no tiene autenticación (ningún guard).
@@ -95,6 +97,7 @@ Antes de volver a explicar uno de estos temas, leer el archivo y partir de ahí:
   ```
   Los tests se mueven con cada archivo. El comportamiento no cambia y el front no se toca.
 - **Revisar el DTO de `POST /cobranza/registrar-pago`** (`CreateReciboDto`, anotado el 2026-12-08, después de los diagramas). Puntos vistos: `anio` es texto con `MinLength(4)` (pasa `"abcd"`; en estado de pagos es un número); `customPeriodo` es opcional aunque `useCustomPeriodo` sea `true`; `meses` se exige también en período personalizado (¿el front lo manda igual?).
+  **Decidido el 2026-12-09** (se hace en el bloque de cambios de cobranza/recibos, después del diagrama de recibos): cada módulo su DTO. `recibos/dto/CreateReciboDto` queda con lo que usa el PDF (`id_depto, id_tit, anio, meses, monto, useCustomPeriodo, customPeriodo`) y sin `mensaje` (es del mail; hoy `POST /recibos` lo exige sin usarlo). `cobranza/dto/RegistrarPagoDto extends CreateReciboDto` + `mensaje`. Validaciones: `anio` número, `customPeriodo` obligatorio si `useCustomPeriodo`, `meses` solo si no es período personalizado. Renombrar en `recibos.service`: `create` → **`crearPdf`** (el PDF para ver/descargar, `POST /recibos`) y `createBuffer` → **`adjuntarPdf`** (el mismo PDF en memoria, interno del back, para el mail de cobranza). El canvas `Recibos/Recibo PDF.canvas` ya está dibujado así.
 - **Errores en expensas** (vistos el 2026-12-08, son anteriores). `sendOneExpensaByEmail` atrapa todo y responde 201 con `success: false`, y está bien porque se usa en bucle para el envío masivo. Pero:
   1. Si la expensa no existe, lanza `throw new Error(...)` fuera del `try` → 500 genérico. Debería ser `NotFoundException` (404).
   2. Sin emails responde `{ success: false, message }` y cuando falla `{ success: false, error }`: dos formas distintas para el front.
@@ -103,4 +106,11 @@ Antes de volver a explicar uno de estos temas, leer el archivo y partir de ahí:
   1. **¿Por qué estado de pagos "asume" 2026?** En el back, el año llega por query (`?anio=`, con `ParseIntPipe`); el 2026 aparece solo en comentarios y en el diagrama como ejemplo. Falta revisar de dónde sale el año en el front (¿está fijo o es el año actual?).
   2. **Un solo tipo de `return` en `registrarPago`:** hoy TypeScript ve dos formas (`email.error: string` en el catch y `null` al final). Ver si conviene anotar `email` como `{ success: boolean; error: string | null }` para que quede una sola.
   3. **¿`registrarPago` está muy cargado?** Hoy arma el PDF, busca el titular, registra en la planilla, manda el mail y decide la respuesta. Ver si conviene delegar más (por ejemplo, armar y mandar el mail del recibo en un método aparte).
+- **Ordenar la respuesta de `POST /cobranza/registrar-pago`** (charlado el 2026-12-09). Responder **201** cuando el pago quedó y falló el mail **está bien** (lo principal salió; un error haría reintentar y caer en 409). Lo que se cambia:
+  1. **`success` de arriba = todo salió bien.** Hoy siempre es `true`. Pasa a ser `success = email.success` (el registro no hace falta contarlo: si falla, se lanza la excepción y no hay 201).
+  2. **`registro_pagos` sin `success` ni `error`.** Si el registro falla se corta con excepción, así que en la respuesta siempre salió bien (`error` siempre `null`, y `success: false` solo significa "no se intentó", lo que confunde). Queda `{ meses, valor }` si se registró y **`null`** en período personalizado (no correspondía). Tipo: `RegistroPago = { meses: string[]; valor: string | null } | null`.
+  3. **Regla:** un `success` interno solo tiene sentido si esa parte puede fallar sin cortar todo (el mail sí, el registro no).
+  4. **Front:** `201 + success: true` → "Recibo enviado y pago registrado"; `201 + success: false` → "Pago registrado, pero no se pudo enviar el mail: <email.error>" (que no invite a reintentar); 4xx/5xx → error, no se hizo nada.
+
+  Toca back (`cobranza.service`), su test y el front.
 - **Mensaje de éxito con lo que registró n8n** (anotado el 2026-12-08, para cuando se haga el mensaje de éxito en el front). Cuando registra bien, n8n devuelve `{ registrados: ['ENERO', ...], valor: 'P.T. 8/12' }`, pero hoy `planilla.registrar()` lo descarta. La idea es devolverlo en la respuesta de `POST /cobranza/registrar-pago` y que el front muestre, por ejemplo, "Registrado ENERO, FEBRERO con P.T. 8/12".
