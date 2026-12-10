@@ -8,7 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { CobranzaService } from './cobranza.service';
-import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
+import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 
 @Controller('cobranza')
 export class CobranzaController {
@@ -25,7 +25,7 @@ export class CobranzaController {
 
   // "Enviar recibo": arma el recibo, registra el pago en la planilla y lo manda por mail
   @Post('registrar-pago')
-  registrarPago(@Body() dto: CreateReciboDto) {
+  registrarPago(@Body() dto: RegistrarPagoDto) {
     return this.cobranzaService.registrarPago(dto);
   }
 }

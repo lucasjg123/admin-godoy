@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MailService } from 'src/mail/mail.service';
 import { RecibosService } from 'src/recibos/recibos.service';
-import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
+import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 import { PlanillaPagosService } from './planilla-pagos.service';
 
 // Resultado del registro en la planilla. En período personalizado no se registra:
@@ -29,7 +29,7 @@ export class CobranzaService {
   }
 
   // Registra un pago en la planilla y envía un email con el recibo.
-  async registrarPago(dto: CreateReciboDto) {
+  async registrarPago(dto: RegistrarPagoDto) {
     const pdfBuffer = await this.recibos.adjuntarPdf(dto);
 
     const titular = await this.prisma.titulares.findUnique({

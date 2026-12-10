@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CobranzaService } from './cobranza.service';
-import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
+import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 
 // Orquestador "Enviar recibo": recibo PDF → planilla (n8n) → mail.
 // Lo de n8n se prueba en planilla-pagos.service.spec.ts.
@@ -10,7 +10,7 @@ describe('CobranzaService (orquestador)', () => {
   let planillaPagos: { registrar_pago: jest.Mock; consultar_estado: jest.Mock };
   let orden: string[];
 
-  const dto: CreateReciboDto = {
+  const dto: RegistrarPagoDto = {
     id_depto: 12,
     id_tit: 1,
     anio: '2026',
