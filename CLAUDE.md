@@ -49,6 +49,26 @@ edificios/        GET /edificios, GET /edificios/:id
 mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 ```
 
+## Mapa del front (capas, decidido el 2026-12-10)
+
+```
+app/                 solo rutas de Next: cada page.tsx muestra su vista
+  page.tsx           → views/cobranza
+  expensas/page.tsx  → views/expensas
+views/<vista>/       PANTALLAS: <vista>.view.tsx · components/ · hooks/ (solo si hacen falta) · lógica de pantalla (.ts)
+  cobranza/          "/": buscador, tabla de deptos, modal del recibo, panel de titulares, periodo, resultado-envio
+  expensas/          lista de expensas, panel de gasto común, envío masivo, edificio.store
+api/                 TODO LO QUE HABLA CON EL BACK (espejo de los módulos de Nest): axios.ts · api-error.ts
+  <módulo>/          <módulo>.api.ts · <módulo>.hooks.tsx · <singular>.schema.ts · <módulo>.store.ts
+                     cobranza · recibos · expensas · gastos-comunes · edificios · departamentos · titulares
+components/ hooks/ lib/ types/    compartido (navbar, confirm-dialog, ui/ de shadcn, use-toast-error, formats, meses)
+```
+
+- **Dependencias:** `app/ → views/ → api/ → back`. `api/` nunca importa de `views/`; las vistas no se importan entre sí; entre módulos de `api/`, la misma regla del back (cobranza usa a recibos, nunca al revés).
+- **Hooks:** si llaman al back (`useSendRecibo`, `useExpensa`) van en `api/<módulo>/`; si manejan el comportamiento de una pantalla (`useSendExpensasMasivo`) van en `views/<vista>/hooks/`. El hook nunca hace HTTP: llama a la función de `<módulo>.api.ts`.
+- **Stores:** si guardan datos del back (`expensas.store`) van en `api/`; si guardan estado de la pantalla (`edificio.store`, edificio elegido) van en la vista.
+- **Pensando en Angular:** la lógica que no necesita React va en `.ts` comunes (sin hooks), así pasa tal cual. `api/<módulo>/` ≈ service con `HttpClient`; `views/` ≈ componentes de cada pantalla.
+
 ## Reglas de diseño (afirmadas)
 
 - **El controller delega, el service hace.** El controller solo recibe HTTP (params, body, pipes) y llama al service.
@@ -86,7 +106,8 @@ Antes de volver a explicar uno de estos temas, leer el archivo y partir de ahí:
 > **En curso (2026-12-09):** bloque de cambios de cobranza/recibos (DTO, nombres de recibos, respuesta de registrar-pago). Plan, decisiones y dudas en `docs/Bloque-cobranza-recibos.md`: es la fuente de verdad, leerlo antes de seguir.
 
 - **Importar expensas:** `parse` es tedioso para revisar cómo se leyó el PDF → mejorar. Revisar también qué toca `importar/edificio` (gasto común con el primer cupón + monto, vencimientos y nota de cada expensa).
-- Ordenar el front con el mismo vocabulario (ver `docs/Reorganizar-front.md`).
+- [~] Ordenar el front con el mismo vocabulario. ✅ (2026-12-10) Carpetas `views/` + `api/` (ver "Mapa del front"). Falta renombrar funciones y hooks al vocabulario del back (`createRecibo` → vista previa, `useSendRecibo` → registrar pago...): parte B de `docs/Front-cobranza-recibos.md`.
+- **TanStack Query** (charlado el 2026-12-10, no ahora): reemplazaría los hooks de datos hechos a mano y el store de expensas (loading/error, cache, volver a pedir, doble clic). Decidirlo junto con la idea de pasar el front a Angular (ahí no se usaría: Angular trae services + HttpClient).
 - La API no tiene autenticación (ningún guard).
 - **Sacar n8n a su propio módulo** (charlado el 2026-12-08, sin apuro). Hoy la conexión con n8n (`callN8n`) vive dentro de `planilla-pagos.service` y `cobranza/helpers/n8n.ts` mezcla cosas de la planilla con cosas de n8n. **Hacerlo cuando otro módulo necesite n8n**, para no copiar `callN8n`. Cómo quedaría:
   ```
