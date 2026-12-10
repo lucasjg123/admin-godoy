@@ -11,14 +11,14 @@ import { useForm, FormProvider } from 'react-hook-form';
 import ReciboFooter from './recibo-footer';
 import ReciboContent from './recibo-content';
 import { ReciboFormValues, reciboSchema } from '@/api/recibos/recibo.schema';
-import { periodoPorDefecto } from '@/lib/periodo';
+import { periodoPorDefecto } from '@/views/cobranza/periodo';
 import { useCreateRecibo } from '@/api/recibos/recibos.hooks';
 import { useSendRecibo } from '@/api/cobranza/cobranza.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { resultadoEnvio } from '@/api/cobranza/pagos';
+import { resultadoEnvio } from '@/views/cobranza/resultado-envio';
 
 type ReciboProps = {
   depto: Departamento;

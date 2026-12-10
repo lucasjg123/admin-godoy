@@ -4,7 +4,6 @@ import { Titular } from '@/api/titulares/titular.schema';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
 import { useExpensa } from '@/api/expensas/expensas.hooks';
-import { useEdificioStore } from '@/stores/edificio-store';
 
 type Props = {
   titular: Titular;
