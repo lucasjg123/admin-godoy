@@ -30,7 +30,7 @@ export class CobranzaService {
 
   // Registra un pago en la planilla y envía un email con el recibo.
   async registrarPago(dto: CreateReciboDto) {
-    const pdfBuffer = await this.recibos.createBuffer(dto);
+    const pdfBuffer = await this.recibos.adjuntarPdf(dto);
 
     const titular = await this.prisma.titulares.findUnique({
       where: { id_tit: dto.id_tit },

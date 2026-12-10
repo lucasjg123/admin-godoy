@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Res } from '@nestjs/common';
+import { Controller, Post, Body, Res, HttpCode } from '@nestjs/common';
 import { RecibosService } from './recibos.service';
 import { CreateReciboDto } from './dto/create-recibo.dto';
 import type { Response } from 'express';
@@ -9,13 +9,14 @@ import type { Response } from 'express';
 export class RecibosController {
   constructor(private readonly recibosService: RecibosService) {}
 
-  // PDF del recibo (vista previa / descarga)
-  @Post()
-  async create(
+  // PDF del recibo (vista previa / descarga). No crea nada → 200
+  @Post('vista-previa')
+  @HttpCode(200)
+  async vistaPrevia(
     @Body() createReciboDto: CreateReciboDto,
     @Res() response: Response,
   ) {
-    const pdfDoc = await this.recibosService.create(createReciboDto);
+    const pdfDoc = await this.recibosService.crearPdf(createReciboDto);
     response.setHeader('Content-Type', 'application/pdf');
     pdfDoc.info.Title = 'Recibo';
     pdfDoc.pipe(response);

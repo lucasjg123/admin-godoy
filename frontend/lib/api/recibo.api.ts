@@ -21,7 +21,7 @@ export type SendReciboResponse = {
 };
 
 export async function createRecibo(recibo: ReciboFormValues) {
-  const { data } = await api.post('/recibos', recibo, {
+  const { data } = await api.post('/recibos/vista-previa', recibo, {
     responseType: 'blob',
   });
 

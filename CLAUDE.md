@@ -31,8 +31,8 @@ cobranza/                  estado y registro de pagos
   planilla-pagos.service                único lugar que habla con n8n (callN8n, sheetId del edificio)
 
 recibos/                   comprobante de cobranza
-  POST /recibos                         PDF (vista previa / descarga)
-  recibos.service                       create() = PDF, createBuffer() = PDF en memoria para el mail
+  POST /recibos/vista-previa            PDF (vista previa / descarga), responde 200
+  recibos.service                       crearPdf() = PDF, adjuntarPdf() = el mismo PDF en memoria para el mail
 
 expensas/
   GET   /edificios/:id_edif/expensas            (+ /depto/:id_depto, /pdf)
@@ -56,7 +56,8 @@ mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 - **Cobranza usa a recibos, nunca al revés.** Recibos no sabe nada de n8n ni de la planilla.
 - **Lo externo va en su propio service** (n8n, mail, PDF), así se encuentra rápido y se prueba aparte.
 - El front **nunca** llama directo a n8n: todo pasa por el back.
-- Los `POST` responden **201 Created**, el valor por defecto de Nest. No se fuerza 200 con `@HttpCode` (decidido el 2026-12-08).
+- Los `POST` que crean o registran algo responden **201 Created**, el valor por defecto de Nest (decidido el 2026-12-08).
+- Un `POST` que **no crea nada** (ej. `POST /recibos/vista-previa`, solo arma un PDF) responde **200** con `@HttpCode(200)` (decidido el 2026-12-09).
 
 ## Comandos
 

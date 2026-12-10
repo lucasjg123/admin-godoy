@@ -6,7 +6,7 @@ import { CreateReciboDto } from 'src/recibos/dto/create-recibo.dto';
 // Lo de n8n se prueba en planilla-pagos.service.spec.ts.
 describe('CobranzaService (orquestador)', () => {
   let service: CobranzaService;
-  let recibos: { createBuffer: jest.Mock };
+  let recibos: { adjuntarPdf: jest.Mock };
   let planillaPagos: { registrar_pago: jest.Mock; consultar_estado: jest.Mock };
   let orden: string[];
 
@@ -25,7 +25,7 @@ describe('CobranzaService (orquestador)', () => {
       titulares: { findUnique: jest.fn().mockResolvedValue({ id_tit: 1 }) },
     };
     recibos = {
-      createBuffer: jest.fn().mockImplementation(() => {
+      adjuntarPdf: jest.fn().mockImplementation(() => {
         orden.push('pdf');
         return Promise.resolve(Buffer.from(''));
       }),
@@ -62,7 +62,7 @@ describe('CobranzaService (orquestador)', () => {
   });
 
   it('si falla el recibo no registra el pago', async () => {
-    recibos.createBuffer.mockRejectedValue(new NotFoundException('Titular no encontrado'));
+    recibos.adjuntarPdf.mockRejectedValue(new NotFoundException('Titular no encontrado'));
 
     await expect(service.registrarPago(dto)).rejects.toBeInstanceOf(NotFoundException);
     expect(planillaPagos.registrar_pago).not.toHaveBeenCalled();

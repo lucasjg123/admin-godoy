@@ -14,8 +14,8 @@ export class RecibosService {
     private readonly printer: PrinterService,
   ) {}
 
-  // devuelve un recibo pdf
-  async create(dto: CreateReciboDto): Promise<PDFKit.PDFDocument> {
+  // PDF del recibo para ver / descargar (POST /recibos/vista-previa)
+  async crearPdf(dto: CreateReciboDto): Promise<PDFKit.PDFDocument> {
     //---- Buscamos info necesaria para complementar recibo en base a las ids
     const depto = await this.prisma.departamentos.findUnique({
       where: { id_depto: dto.id_depto },
@@ -41,9 +41,9 @@ export class RecibosService {
     return this.printer.createPdf(docDefinition);
   }
 
-  // el recibo ya armado en memoria, para adjuntarlo a un mail
-  async createBuffer(dto: CreateReciboDto): Promise<Buffer> {
-    const recibo = await this.create(dto);
+  // el mismo PDF en memoria, para adjuntarlo al mail de cobranza (uso interno del back)
+  async adjuntarPdf(dto: CreateReciboDto): Promise<Buffer> {
+    const recibo = await this.crearPdf(dto);
     return this.printer.bufferPdf(recibo);
   }
 }
