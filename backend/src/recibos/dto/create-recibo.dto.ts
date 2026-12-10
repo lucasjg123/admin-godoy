@@ -2,6 +2,7 @@ import {
   IsInt,
   IsArray,
   ArrayMinSize,
+  ArrayUnique,
   IsString,
   Matches,
   MaxLength,
@@ -37,6 +38,7 @@ export class CreateReciboDto {
   @ValidateIf((o: CreateReciboDto) => !o.useCustomPeriodo)
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayUnique({ message: 'Hay meses repetidos' })
   @IsString({ each: true })
   @IsIn(MESES, { each: true, message: 'Mes inválido (Enero ... Diciembre)' })
   meses?: string[];

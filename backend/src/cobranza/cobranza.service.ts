@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MailService } from 'src/mail/mail.service';
 import { RecibosService } from 'src/recibos/recibos.service';
@@ -36,10 +40,17 @@ export class CobranzaService {
     return this.planillaPagos.consultar_estado(id_depto, anio);
   }
 
-  // "Enviar recibo": PDF → planilla → mail → respuesta.
+  // "Enviar recibo": PDF → titular → planilla → mail → respuesta.
   async registrarPago(dto: RegistrarPagoDto): Promise<RegistrarPagoResponse> {
     // 1. PDF primero: valida depto y titular (404) antes de tocar la planilla
     const pdf = await this.recibos.adjuntarPdf(dto);
+
+    // 1b. email del titular ANTES de registrar: si no está (404) o falla la base (500)
+    // se corta sin haber escrito en la planilla
+    const titular = await this.prisma.titulares.findUnique({
+      where: { id_tit: dto.id_tit },
+    });
+    if (!titular) throw new NotFoundException('Titular no encontrado');
 
     // 2. planilla (solo período normal). Si falla (ej. mes ya pago → 409) se corta acá:
     // no se manda el mail.
@@ -52,7 +63,7 @@ export class CobranzaService {
         );
 
     // 3. mail
-    const email = await this.enviarReciboPorMail(dto, pdf);
+    const email = await this.enviarReciboPorMail(dto, pdf, titular.email_tit);
 
     // sin pago registrado (período personalizado) el mail era lo único → es un error
     if (!email.success && !registro_pagos) {
@@ -66,18 +77,17 @@ export class CobranzaService {
     return { success: email.success, registro_pagos, email };
   }
 
-  // Busca el titular y le manda el recibo. Nunca lanza: devuelve cómo salió.
+  // Manda el recibo al titular. Solo atrapa errores del envío: nunca lanza,
+  // devuelve cómo salió (el pago puede estar ya registrado).
   private async enviarReciboPorMail(
     dto: RegistrarPagoDto,
     pdf: Buffer,
+    email_tit: string | null,
   ): Promise<ResultadoEmail> {
     try {
-      const titular = await this.prisma.titulares.findUnique({
-        where: { id_tit: dto.id_tit },
-      });
       // TODO (temporary-fix): envío de mail comentado hasta que se pida
       // await this.mailService.sendMail({
-      //   to: titular?.email_tit ?? 'lucas9godoy@gmail.com',
+      //   to: email_tit ?? 'lucas9godoy@gmail.com',
       //   subject: 'Recibo de pago expensas',
       //   text: `${dto.mensaje}`,
       //   attachments: [

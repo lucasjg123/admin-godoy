@@ -59,6 +59,19 @@ describe('DTOs de recibo y registrar-pago', () => {
   });
 
   describe('período normal', () => {
+    it('meses repetidos → error "Hay meses repetidos"', () => {
+      const errores = validateSync(
+        plainToInstance(CreateReciboDto, {
+          ...recibo,
+          meses: ['Enero', 'Enero'],
+        }),
+      );
+      expect(errores.map((e) => e.property)).toEqual(['meses']);
+      expect(Object.values(errores[0].constraints ?? {})).toContain(
+        'Hay meses repetidos',
+      );
+    });
+
     it('sin meses o con lista vacía → error en meses', () => {
       const { meses, ...sinMeses } = recibo;
       expect(camposConError(CreateReciboDto, sinMeses)).toEqual(['meses']);

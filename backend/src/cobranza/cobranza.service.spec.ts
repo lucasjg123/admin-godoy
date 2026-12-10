@@ -27,7 +27,12 @@ describe('CobranzaService (orquestador)', () => {
   beforeEach(() => {
     orden = [];
     prisma = {
-      titulares: { findUnique: jest.fn().mockResolvedValue({ id_tit: 1 }) },
+      titulares: {
+        findUnique: jest.fn().mockImplementation(() => {
+          orden.push('titular');
+          return Promise.resolve({ id_tit: 1, email_tit: 'titular@mail.com' });
+        }),
+      },
     };
     recibos = {
       adjuntarPdf: jest.fn().mockImplementation(() => {
@@ -57,7 +62,7 @@ describe('CobranzaService (orquestador)', () => {
       email: { success: true, error: null },
     });
 
-    expect(orden).toEqual(['pdf', 'planilla']);
+    expect(orden).toEqual(['pdf', 'titular', 'planilla']);
     expect(planillaPagos.registrar_pago).toHaveBeenCalledWith(12, 2026, ['Enero', 'Febrero']);
   });
 
@@ -112,21 +117,37 @@ describe('CobranzaService (orquestador)', () => {
       ).rejects.toThrow(new InternalServerErrorException('No se pudo enviar el email: SMTP caído'));
     });
 
-    it('si falla la planilla no sigue con el mail (ni busca el titular)', async () => {
+    it('si falla la planilla no sigue con el mail', async () => {
       planillaPagos.registrar_pago.mockRejectedValue(new ConflictException('Meses ya registrados'));
       const mail = jest.spyOn(service as any, 'enviarReciboPorMail');
 
       await expect(service.registrarPago(dto)).rejects.toBeInstanceOf(ConflictException);
       expect(mail).not.toHaveBeenCalled();
-      expect(prisma.titulares.findUnique).not.toHaveBeenCalled();
     });
 
-    it('si falla la búsqueda del titular → cuenta como mail fallido, no lanza', async () => {
-      prisma.titulares.findUnique.mockRejectedValue(new Error('DB caída'));
-      await expect(service.registrarPago(dto)).resolves.toMatchObject({
-        success: false,
-        email: { success: false, error: 'DB caída' },
-      });
+    it('le pasa al mail el email del titular', async () => {
+      const mail = jest.spyOn(service as any, 'enviarReciboPorMail');
+      await service.registrarPago(dto);
+      expect(mail).toHaveBeenCalledWith(dto, expect.any(Buffer), 'titular@mail.com');
+    });
+  });
+
+  describe('titular (se busca antes de registrar)', () => {
+    it('no existe → 404 "Titular no encontrado" y no registra el pago', async () => {
+      prisma.titulares.findUnique.mockResolvedValue(null);
+
+      await expect(service.registrarPago(dto)).rejects.toThrow(
+        new NotFoundException('Titular no encontrado'),
+      );
+      expect(planillaPagos.registrar_pago).not.toHaveBeenCalled();
+    });
+
+    it('falla la base → el error se propaga (500 de Nest) y no registra el pago', async () => {
+      const errorDb = new Error('DB caída');
+      prisma.titulares.findUnique.mockRejectedValue(errorDb);
+
+      await expect(service.registrarPago(dto)).rejects.toBe(errorDb);
+      expect(planillaPagos.registrar_pago).not.toHaveBeenCalled();
     });
   });
 
