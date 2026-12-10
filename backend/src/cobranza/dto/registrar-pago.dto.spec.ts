@@ -10,7 +10,7 @@ const camposConError = (cls: new () => object, body: object) =>
 const recibo = {
   id_depto: 13,
   id_tit: 10,
-  anio: '2026',
+  anio: 2026,
   meses: ['Enero'],
   monto: 1000,
 };
@@ -36,5 +36,71 @@ describe('DTOs de recibo y registrar-pago', () => {
     expect(
       camposConError(RegistrarPagoDto, { ...body, meses: ['Eneroo'] }),
     ).toEqual(['meses']);
+  });
+
+  describe('anio', () => {
+    it.each([['2026'], ['abcd'], [1999], [2101], [2026.5]])(
+      '%p → error',
+      (anio) => {
+        expect(camposConError(CreateReciboDto, { ...recibo, anio })).toEqual([
+          'anio',
+        ]);
+      },
+    );
+
+    it('límites 2000 y 2100 → OK', () => {
+      expect(
+        camposConError(CreateReciboDto, { ...recibo, anio: 2000 }),
+      ).toEqual([]);
+      expect(
+        camposConError(CreateReciboDto, { ...recibo, anio: 2100 }),
+      ).toEqual([]);
+    });
+  });
+
+  describe('período normal', () => {
+    it('sin meses o con lista vacía → error en meses', () => {
+      const { meses, ...sinMeses } = recibo;
+      expect(camposConError(CreateReciboDto, sinMeses)).toEqual(['meses']);
+      expect(camposConError(CreateReciboDto, { ...recibo, meses: [] })).toEqual(
+        ['meses'],
+      );
+    });
+
+    it('no exige customPeriodo', () => {
+      expect(
+        camposConError(CreateReciboDto, { ...recibo, useCustomPeriodo: false }),
+      ).toEqual([]);
+    });
+  });
+
+  describe('período personalizado', () => {
+    const custom = {
+      ...recibo,
+      useCustomPeriodo: true,
+      customPeriodo: 'Extraordinaria',
+    };
+
+    it('con customPeriodo → OK, sin meses o con meses inválidos', () => {
+      const { meses, ...sinMeses } = custom;
+      expect(camposConError(CreateReciboDto, custom)).toEqual([]);
+      expect(camposConError(CreateReciboDto, sinMeses)).toEqual([]);
+      expect(
+        camposConError(CreateReciboDto, { ...custom, meses: ['Eneroo'] }),
+      ).toEqual([]);
+    });
+
+    it.each([[undefined], [''], ['   ']])(
+      'customPeriodo %p → error',
+      (customPeriodo) => {
+        const errores = validateSync(
+          plainToInstance(CreateReciboDto, { ...custom, customPeriodo }),
+        );
+        expect(errores.map((e) => e.property)).toEqual(['customPeriodo']);
+        expect(Object.values(errores[0].constraints ?? {})).toContain(
+          'customPeriodo es obligatorio en período personalizado',
+        );
+      },
+    );
   });
 });

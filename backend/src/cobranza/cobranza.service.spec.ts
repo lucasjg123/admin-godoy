@@ -13,7 +13,7 @@ describe('CobranzaService (orquestador)', () => {
   const dto: RegistrarPagoDto = {
     id_depto: 12,
     id_tit: 1,
-    anio: '2026',
+    anio: 2026,
     meses: ['Enero', 'Febrero'],
     mensaje: 'Recibo de expensas',
     monto: 1000,
@@ -58,7 +58,7 @@ describe('CobranzaService (orquestador)', () => {
     });
 
     expect(orden).toEqual(['pdf', 'planilla']);
-    expect(planillaPagos.registrar_pago).toHaveBeenCalledWith(12, '2026', ['Enero', 'Febrero']);
+    expect(planillaPagos.registrar_pago).toHaveBeenCalledWith(12, 2026, ['Enero', 'Febrero']);
   });
 
   it('si falla el recibo no registra el pago', async () => {

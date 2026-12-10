@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
+// mismos límites que el back (recibos/helpers/anio.ts)
+export const ANIO_MIN = 2000;
+export const ANIO_MAX = 2100;
+const ANIO_INVALIDO = `Año inválido (${ANIO_MIN} a ${ANIO_MAX})`;
+
 export const reciboSchema = z
   .object({
     id_depto: z.number(),
     id_tit: z.number(),
-    anio: z.string().min(4),
-    meses: z.array(z.string()).min(1, 'Seleccioná al menos un mes'),
+    anio: z.number(ANIO_INVALIDO).int(ANIO_INVALIDO).min(ANIO_MIN, ANIO_INVALIDO).max(ANIO_MAX, ANIO_INVALIDO),
+    // obligatorio solo en período normal (ver superRefine)
+    meses: z.array(z.string()).optional(),
     mensaje: z.string().min(5, 'Escribir cuerpo del correo'),
     monto: z
       .number('Debe ingresar un monto')
@@ -13,18 +19,23 @@ export const reciboSchema = z
     useCustomPeriodo: z.boolean(),
     customPeriodo: z.string().optional(),
   })
-  .refine(
-    (data) => {
-      if (data.useCustomPeriodo && !data.customPeriodo?.trim()) {
-        return false;
+  .superRefine((data, ctx) => {
+    if (data.useCustomPeriodo) {
+      if (!data.customPeriodo?.trim()) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Ingresá el período personalizado',
+          path: ['customPeriodo'],
+        });
       }
-      return true;
-    },
-    {
-      message: 'Ingresá el período personalizado',
-      path: ['customPeriodo'],
+    } else if (!data.meses?.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Seleccioná al menos un mes',
+        path: ['meses'],
+      });
     }
-  );
+  });
 
 // edificio
 // depto

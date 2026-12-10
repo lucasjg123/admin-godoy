@@ -35,7 +35,7 @@ export class PlanillaPagosService {
 
   // Escribe P.T. d/M en los meses. n8n valida antes: si algún mes ya está pago → 409 y no escribe.
   // Devuelve lo que quedó escrito: { meses: ['Enero'], valor: 'P.T. 8/12' }
-  async registrar_pago(id_depto: number, anio: string, meses: string[]) {
+  async registrar_pago(id_depto: number, anio: number, meses: string[]) {
     const { depto, sheetId } = await this.getDeptoConSheet(id_depto);
     const res = await this.callN8n<{ registrados?: string[]; valor?: string }>(
       'registrar-pago',

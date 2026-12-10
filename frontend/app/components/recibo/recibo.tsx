@@ -47,7 +47,7 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
     defaultValues: {
       id_depto: depto.id_depto,
       id_tit: titular.id_tit,
-      anio: currentYear.toString(),
+      anio: currentYear,
       meses: [defaultMonth],
       mensaje: `${saludo} ${titular.nom_tit}, ¿cómo estás?. Te envío el recibo de pago.\nMuchas gracias! Saludos!!`,
       useCustomPeriodo: false,

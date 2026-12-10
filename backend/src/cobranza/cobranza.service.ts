@@ -43,7 +43,7 @@ export class CobranzaService {
       const { meses, valor } = await this.planillaPagos.registrar_pago(
         dto.id_depto,
         dto.anio,
-        dto.meses,
+        dto.meses ?? [], // el DTO lo exige en período normal
       );
       registro_pagos = { success: true, error: null, meses, valor };
     }

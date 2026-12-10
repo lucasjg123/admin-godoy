@@ -1,5 +1,5 @@
 export type ReciboPdfData = {
-  anio: string;
+  anio: number;
   meses: string[];
   monto: number;
   useCustomPeriodo?: boolean;

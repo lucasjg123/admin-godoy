@@ -141,14 +141,14 @@ describe('PlanillaPagosService (n8n)', () => {
       );
 
       await expect(
-        service.registrar_pago(12, '2026', ['Enero', 'Febrero']),
+        service.registrar_pago(12, 2026, ['Enero', 'Febrero']),
       ).resolves.toEqual({ meses: ['Enero', 'Febrero'], valor: 'P.T. 1/1' });
 
       const [url, init] = fetchMock.mock.calls[0];
       expect(url).toBe('http://n8n-test/webhook/cobranza/registrar-pago');
       expect(JSON.parse(init.body)).toEqual({
         sheetId: 'sheet-123',
-        anio: '2026',
+        anio: 2026,
         depto: '3 "B"',
         meses: ['Enero', 'Febrero'],
       });
@@ -157,7 +157,7 @@ describe('PlanillaPagosService (n8n)', () => {
     it('mes ya pago (n8n 409) → ConflictException con el motivo', async () => {
       const motivo = 'Meses ya registrados: ENERO (P.T. 5/1)';
       fetchMock.mockResolvedValue(n8nResponse(409, { error: motivo }));
-      await expect(service.registrar_pago(12, '2026', ['Enero'])).rejects.toThrow(
+      await expect(service.registrar_pago(12, 2026, ['Enero'])).rejects.toThrow(
         new ConflictException(motivo),
       );
     });

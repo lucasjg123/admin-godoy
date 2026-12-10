@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { CobranzaService } from './cobranza.service';
 import { RegistrarPagoDto } from './dto/registrar-pago.dto';
+import { ParseAnioPipe } from './pipes/parse-anio.pipe';
 
 @Controller('cobranza')
 export class CobranzaController {
@@ -18,7 +19,7 @@ export class CobranzaController {
   @Get('estado-pagos/:id_depto')
   getEstadoPagos(
     @Param('id_depto', ParseIntPipe) id_depto: number,
-    @Query('anio', ParseIntPipe) anio: number,
+    @Query('anio', ParseAnioPipe) anio: number,
   ) {
     return this.cobranzaService.getEstadoPagos(id_depto, anio);
   }

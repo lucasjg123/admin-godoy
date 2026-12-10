@@ -5,7 +5,7 @@ import { ReciboPdfData } from '../types/recibo-pdf';
 // no la del arranque del back.
 describe('buildReciboTemplate - fecha', () => {
   const data: ReciboPdfData = {
-    anio: '2026',
+    anio: 2026,
     meses: ['Enero'],
     monto: 1000,
     depto: { id: 13, piso: 'PB', letra: 'A' },

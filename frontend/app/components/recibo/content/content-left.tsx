@@ -10,6 +10,9 @@ type Props = {
 const ContentLeft = ({ titular }: Props) => {
   const { register, watch, formState: { errors } } = useFormContext<ReciboFormValues>();
   const useCustomPeriodo = watch('useCustomPeriodo');
+  // año actual y el anterior (antes 2026 / 2025 fijos)
+  const anioActual = new Date().getFullYear();
+  const anios = [anioActual, anioActual - 1];
 
   return (
     <div className='space-y-4 border p-4 rounded-md'>
@@ -27,11 +30,14 @@ const ContentLeft = ({ titular }: Props) => {
           {!useCustomPeriodo ? (
             <>
               <select
-                {...register('anio')}
+                {...register('anio', { setValueAs: Number })}
                 className='border p-2 rounded w-full bg-muted'
               >
-                <option value='2026'>2026</option>
-                <option value='2025'>2025</option>
+                {anios.map((anio) => (
+                  <option key={anio} value={anio}>
+                    {anio}
+                  </option>
+                ))}
               </select>
 
               <MesSelector />

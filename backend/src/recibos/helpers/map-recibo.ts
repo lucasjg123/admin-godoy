@@ -10,7 +10,7 @@ export function mapToReciboPdfData(
 ): ReciboPdfData {
   return {
     anio: dto.anio,
-    meses: dto.meses,
+    meses: dto.meses ?? [], // en período personalizado puede no venir
     monto: dto.monto,
     useCustomPeriodo: dto.useCustomPeriodo,
     customPeriodo: dto.customPeriodo,
