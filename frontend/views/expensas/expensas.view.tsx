@@ -1,7 +1,7 @@
 'use client';
 
-import Panel from './panel/panel';
-import ExpensaList from './expensa/list';
+import Panel from './components/panel/panel';
+import ExpensaList from './components/expensa/list';
 
 const Layout = () => {
   return (

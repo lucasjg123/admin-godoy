@@ -1,6 +1,5 @@
-import Layout from './components/layout';
-const ExpensasPage = async () => {
-  return <Layout />;
-};
+import ExpensasView from '@/views/expensas/expensas.view';
 
-export default ExpensasPage;
+export default function Page() {
+  return <ExpensasView />;
+}

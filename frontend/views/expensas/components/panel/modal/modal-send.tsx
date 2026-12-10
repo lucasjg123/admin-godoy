@@ -1,5 +1,5 @@
 // modal-send.tsx - Version actualizada
-import { useSendExpensasMasivo } from '@/app/expensas/hook/use-send-exp-masivo';
+import { useSendExpensasMasivo } from '@/views/expensas/hooks/use-send-exp-masivo';
 import { useExpensas, useSendExpensas } from '@/api/expensas/expensas.hooks';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useToastError } from '@/hooks/use-toast-error';
-import { useEdificioStore } from '@/stores/edificio-store';
+import { useEdificioStore } from '@/views/expensas/edificio.store';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ModalProgress } from './modal-progress';

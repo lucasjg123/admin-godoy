@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { SendProgressEvent } from '@/app/expensas/hook/use-send-exp-masivo';
+import { SendProgressEvent } from '@/views/expensas/hooks/use-send-exp-masivo';
 import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 

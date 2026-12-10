@@ -1,5 +1,5 @@
 import { ExpensaCard } from './card';
-import { useEdificioStore } from '@/stores/edificio-store';
+import { useEdificioStore } from '@/views/expensas/edificio.store';
 import { useExpensas} from '@/api/expensas/expensas.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 

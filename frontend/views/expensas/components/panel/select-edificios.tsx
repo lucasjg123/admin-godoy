@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useEdificioStore } from '@/stores/edificio-store';
+import { useEdificioStore } from '@/views/expensas/edificio.store';
 import { useEdificios } from '@/api/edificios/edificios.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 
