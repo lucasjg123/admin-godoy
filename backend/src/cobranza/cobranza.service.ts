@@ -5,13 +5,21 @@ import { RecibosService } from 'src/recibos/recibos.service';
 import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 import { PlanillaPagosService } from './planilla-pagos.service';
 
-// Resultado del registro en la planilla. En período personalizado no se registra:
-// success = false y error = null. Si el registro falla se lanza la excepción (no llega acá).
+// Lo que quedó escrito en la planilla; null en período personalizado (no se registra).
+// Sin success / error: si el registro falla se lanza la excepción (no hay respuesta).
 type RegistroPago = {
+  meses: string[]; // ['Enero', 'Febrero']
+  valor: string | null; // 'P.T. 8/12'
+} | null;
+
+// El mail sí puede fallar sin cortar todo (el pago ya quedó): por eso lleva success / error.
+type ResultadoEmail = { success: boolean; error: string | null };
+
+// Respuesta de POST /cobranza/registrar-pago (201). success = salió todo (= email.success).
+export type RegistrarPagoResponse = {
   success: boolean;
-  error: string | null;
-  meses?: string[]; // ['Enero', 'Febrero']
-  valor?: string | null; // 'P.T. 8/12'
+  registro_pagos: RegistroPago;
+  email: ResultadoEmail;
 };
 
 // Cobranza: quién pagó qué mes. Usa a recibos (el comprobante), nunca al revés.
@@ -28,27 +36,46 @@ export class CobranzaService {
     return this.planillaPagos.consultar_estado(id_depto, anio);
   }
 
-  // Registra un pago en la planilla y envía un email con el recibo.
-  async registrarPago(dto: RegistrarPagoDto) {
-    const pdfBuffer = await this.recibos.adjuntarPdf(dto);
+  // "Enviar recibo": PDF → planilla → mail → respuesta.
+  async registrarPago(dto: RegistrarPagoDto): Promise<RegistrarPagoResponse> {
+    // 1. PDF primero: valida depto y titular (404) antes de tocar la planilla
+    const pdf = await this.recibos.adjuntarPdf(dto);
 
-    const titular = await this.prisma.titulares.findUnique({
-      where: { id_tit: dto.id_tit },
-    });
+    // 2. planilla (solo período normal). Si falla (ej. mes ya pago → 409) se corta acá:
+    // no se manda el mail.
+    const registro_pagos: RegistroPago = dto.useCustomPeriodo
+      ? null
+      : await this.planillaPagos.registrar_pago(
+          dto.id_depto,
+          dto.anio,
+          dto.meses ?? [], // el DTO lo exige en período normal
+        );
 
-    // si no es periodo personalizado registramos el pago en la planilla.
-    // Si falla (ej. mes ya pago → 409) se corta acá: no se manda el mail.
-    let registro_pagos: RegistroPago = { success: false, error: null };
-    if (!dto.useCustomPeriodo) {
-      const { meses, valor } = await this.planillaPagos.registrar_pago(
-        dto.id_depto,
-        dto.anio,
-        dto.meses ?? [], // el DTO lo exige en período normal
+    // 3. mail
+    const email = await this.enviarReciboPorMail(dto, pdf);
+
+    // sin pago registrado (período personalizado) el mail era lo único → es un error
+    if (!email.success && !registro_pagos) {
+      throw new InternalServerErrorException(
+        `No se pudo enviar el email: ${email.error}`,
       );
-      registro_pagos = { success: true, error: null, meses, valor };
     }
 
+    // 4. si el pago quedó y solo falló el mail → 201 igual con success = false
+    // (un error haría reintentar y caer en 409)
+    return { success: email.success, registro_pagos, email };
+  }
+
+  // Busca el titular y le manda el recibo. Nunca lanza: devuelve cómo salió.
+  private async enviarReciboPorMail(
+    dto: RegistrarPagoDto,
+    pdf: Buffer,
+  ): Promise<ResultadoEmail> {
     try {
+      const titular = await this.prisma.titulares.findUnique({
+        where: { id_tit: dto.id_tit },
+      });
+      // TODO (temporary-fix): envío de mail comentado hasta que se pida
       // await this.mailService.sendMail({
       //   to: titular?.email_tit ?? 'lucas9godoy@gmail.com',
       //   subject: 'Recibo de pago expensas',
@@ -56,34 +83,19 @@ export class CobranzaService {
       //   attachments: [
       //     {
       //       filename: `recibo_de_pago.pdf`,
-      //       content: pdfBuffer,
+      //       content: pdf,
       //       contentType: 'application/pdf',
       //     },
       //   ],
       // });
+      return { success: true, error: null };
     } catch (error) {
       const emailError =
-        error instanceof Error ? error.message : 'Error desconocido al enviar email';
+        error instanceof Error
+          ? error.message
+          : 'Error desconocido al enviar email';
       console.error('Error al enviar email:', emailError);
-
-      // sin pago registrado, el mail era lo único → es un error
-      if (!registro_pagos.success) {
-        throw new InternalServerErrorException(
-          `No se pudo enviar el email: ${emailError}`,
-        );
-      }
-      // el pago ya quedó registrado en la planilla, solo falló el mail
-      return {
-        success: true,
-        registro_pagos,
-        email: { success: false, error: emailError },
-      };
+      return { success: false, error: emailError };
     }
-
-    return {
-      success: true,
-      registro_pagos,
-      email: { success: true, error: null },
-    };
   }
 }

@@ -32,7 +32,7 @@ export function useSendRecibo() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 200 con email.success = false → lo avisa quien llama (ver avisoEnvio)
+  // 201 con success = false (pago registrado, falló el mail) → lo avisa quien llama (ver resultadoEnvio)
   const send = async (recibo: ReciboFormValues) => {
     setLoading(true);
     setError(null);

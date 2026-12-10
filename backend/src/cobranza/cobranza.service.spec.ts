@@ -1,4 +1,8 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CobranzaService } from './cobranza.service';
 import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 
@@ -9,6 +13,7 @@ describe('CobranzaService (orquestador)', () => {
   let recibos: { adjuntarPdf: jest.Mock };
   let planillaPagos: { registrar_pago: jest.Mock; consultar_estado: jest.Mock };
   let orden: string[];
+  let prisma: { titulares: { findUnique: jest.Mock } };
 
   const dto: RegistrarPagoDto = {
     id_depto: 12,
@@ -21,7 +26,7 @@ describe('CobranzaService (orquestador)', () => {
 
   beforeEach(() => {
     orden = [];
-    const prisma = {
+    prisma = {
       titulares: { findUnique: jest.fn().mockResolvedValue({ id_tit: 1 }) },
     };
     recibos = {
@@ -48,12 +53,7 @@ describe('CobranzaService (orquestador)', () => {
   it('arma el recibo y después registra el pago con todos los meses', async () => {
     await expect(service.registrarPago(dto)).resolves.toEqual({
       success: true,
-      registro_pagos: {
-        success: true,
-        error: null,
-        meses: ['Enero', 'Febrero'],
-        valor: 'P.T. 8/12',
-      },
+      registro_pagos: { meses: ['Enero', 'Febrero'], valor: 'P.T. 8/12' },
       email: { success: true, error: null },
     });
 
@@ -83,10 +83,51 @@ describe('CobranzaService (orquestador)', () => {
       }),
     ).resolves.toEqual({
       success: true,
-      registro_pagos: { success: false, error: null },
+      registro_pagos: null,
       email: { success: true, error: null },
     });
     expect(planillaPagos.registrar_pago).not.toHaveBeenCalled();
+  });
+
+  describe('mail', () => {
+    // simula el resultado del mail (el sendMail real sigue comentado)
+    const mailFalla = () =>
+      jest
+        .spyOn(service as any, 'enviarReciboPorMail')
+        .mockResolvedValue({ success: false, error: 'SMTP caído' });
+
+    it('falla el mail con pago registrado → success false, informa el pago (201, no lanza)', async () => {
+      mailFalla();
+      await expect(service.registrarPago(dto)).resolves.toEqual({
+        success: false,
+        registro_pagos: { meses: ['Enero', 'Febrero'], valor: 'P.T. 8/12' },
+        email: { success: false, error: 'SMTP caído' },
+      });
+    });
+
+    it('falla el mail en período personalizado → 500 (el mail era lo único)', async () => {
+      mailFalla();
+      await expect(
+        service.registrarPago({ ...dto, useCustomPeriodo: true, customPeriodo: 'Extra' }),
+      ).rejects.toThrow(new InternalServerErrorException('No se pudo enviar el email: SMTP caído'));
+    });
+
+    it('si falla la planilla no sigue con el mail (ni busca el titular)', async () => {
+      planillaPagos.registrar_pago.mockRejectedValue(new ConflictException('Meses ya registrados'));
+      const mail = jest.spyOn(service as any, 'enviarReciboPorMail');
+
+      await expect(service.registrarPago(dto)).rejects.toBeInstanceOf(ConflictException);
+      expect(mail).not.toHaveBeenCalled();
+      expect(prisma.titulares.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('si falla la búsqueda del titular → cuenta como mail fallido, no lanza', async () => {
+      prisma.titulares.findUnique.mockRejectedValue(new Error('DB caída'));
+      await expect(service.registrarPago(dto)).resolves.toMatchObject({
+        success: false,
+        email: { success: false, error: 'DB caída' },
+      });
+    });
   });
 
   it('estado de pagos → lo pide a la planilla', async () => {

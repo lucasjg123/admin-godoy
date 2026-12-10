@@ -7,17 +7,15 @@ export type EstadoPagos = {
   pagos: Record<string, string>;
 };
 
-// Respuesta de POST /cobranza/registrar-pago (los errores llegan como ApiError)
+// Respuesta de POST /cobranza/registrar-pago (201; los errores llegan como ApiError)
 export type SendReciboResponse = {
-  success: boolean;
-  // registro en la planilla; en período personalizado success = false (no se registra)
-  registro_pagos?: {
-    success: boolean;
-    error: string | null;
-    meses?: string[]; // ['Enero', 'Febrero']
-    valor?: string | null; // 'P.T. 8/12'
-  };
-  email?: { success: boolean; error?: string };
+  success: boolean; // salió todo (= email.success)
+  // lo que quedó en la planilla; null en período personalizado (no se registra)
+  registro_pagos: {
+    meses: string[]; // ['Enero', 'Febrero']
+    valor: string | null; // 'P.T. 8/12'
+  } | null;
+  email: { success: boolean; error: string | null };
 };
 
 export async function createRecibo(recibo: ReciboFormValues) {
