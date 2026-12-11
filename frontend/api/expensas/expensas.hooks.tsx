@@ -34,19 +34,19 @@ export function useExpensas(id_edif: number | null) {
   return { expensas, loading, error };
 }
 
-export function useExpensa(id_edif: number , id_exp: number ) {
+export function useExpensa(id_edif: number, id_depto: number) {
   const [expensa, setExpensa] = useState<ExpensaList[0] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchExpensa = async () => {
-    if (!id_exp) return;
+    if (!id_depto) return;
 
     setLoading(true);
     setError(null);
 
     try {
-      const data = await getExpensaByDepto(id_edif, id_exp);
+      const data = await getExpensaByDepto(id_edif, id_depto);
       setExpensa(data);
     } catch {
       setError('Error al cargar expensa');
@@ -57,7 +57,7 @@ export function useExpensa(id_edif: number , id_exp: number ) {
 
   useEffect(() => {
     fetchExpensa();
-  }, [id_exp]);
+  }, [id_depto]);
 
   return { expensa, loading, error };
 }

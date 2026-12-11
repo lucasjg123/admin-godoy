@@ -1,19 +1,19 @@
-import { getEstadoPagos, sendRecibo } from './cobranza.api';
+import { getEstadoPagos, registrarPago as registrarPagoApi } from './cobranza.api';
 import { getErrorMessage } from '@/api/api-error';
 import { mesesPagosDe } from './pagos';
 import { ReciboFormValues } from '@/api/recibos/recibo.schema';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-export function useSendRecibo() {
+export function useRegistrarPago() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // 201 con success = false (pago registrado, falló el mail) → lo avisa quien llama (ver resultadoEnvio)
-  const send = async (recibo: ReciboFormValues) => {
+  const registrarPago = async (recibo: ReciboFormValues) => {
     setLoading(true);
     setError(null);
     try {
-      return await sendRecibo(recibo);
+      return await registrarPagoApi(recibo);
     } catch (err) {
       // 400 / 404 / 409 (ya pago) / 502 / 504 → el motivo que manda el back
       setError(getErrorMessage(err, 'No se pudo enviar el recibo'));
@@ -23,7 +23,7 @@ export function useSendRecibo() {
     }
   };
 
-  return { sendRecibo: send, loading, error };
+  return { registrarPago, loading, error };
 }
 
 // Meses ya pagos del depto en el año (según la planilla, vía back → n8n)

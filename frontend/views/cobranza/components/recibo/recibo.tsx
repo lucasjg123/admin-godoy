@@ -12,8 +12,8 @@ import ReciboFooter from './recibo-footer';
 import ReciboContent from './recibo-content';
 import { ReciboFormValues, reciboSchema } from '@/api/recibos/recibo.schema';
 import { periodoPorDefecto } from '@/views/cobranza/periodo';
-import { useCreateRecibo } from '@/api/recibos/recibos.hooks';
-import { useSendRecibo } from '@/api/cobranza/cobranza.hooks';
+import { useVistaPrevia } from '@/api/recibos/recibos.hooks';
+import { useRegistrarPago } from '@/api/cobranza/cobranza.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -48,21 +48,21 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
     },
     mode: 'onBlur', // o onBlur al salir
   });
-  const { create, loading, error } = useCreateRecibo();
+  const { getVistaPrevia, loading, error } = useVistaPrevia();
   const {
-    sendRecibo,
-    loading: sendLoading,
-    error: sendError,
-  } = useSendRecibo();
-  useToastError(error ?? sendError);
+    registrarPago,
+    loading: registrarLoading,
+    error: registrarError,
+  } = useRegistrarPago();
+  useToastError(error ?? registrarError);
 
   const onSubmit = async (data: ReciboFormValues) => {
-    const created = await create(data);
+    const pdf = await getVistaPrevia(data);
 
-    if (!created) return;
+    if (!pdf) return;
     toast.success('Recibo generado');
 
-    const url = window.URL.createObjectURL(created);
+    const url = window.URL.createObjectURL(pdf);
     window.open(url, '_blank');
 
     setReciboData(data);
@@ -74,7 +74,7 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
 
   const handleSend = async () => {
     if (!reciboData) return;
-    const response = await sendRecibo(reciboData);
+    const response = await registrarPago(reciboData);
 
     // null = error (4xx / 5xx): ya se muestra vía useToastError.
     // success = false NO es error: el pago quedó y falló el mail (ver resultadoEnvio).

@@ -1,9 +1,9 @@
-import type { SendReciboResponse } from '@/api/cobranza/cobranza.api';
+import type { RegistrarPagoResponse } from '@/api/cobranza/cobranza.api';
 
 // Mensaje para el usuario después de "Enviar recibo" (respuesta 201).
 // Los errores (4xx / 5xx) no llegan acá: los muestra el hook.
 // PENDIENTE (2026-12-10): el usuario quiere revisar estos mensajes a futuro.
-export function resultadoEnvio(response: SendReciboResponse): {
+export function resultadoEnvio(response: RegistrarPagoResponse): {
   tipo: 'ok' | 'aviso';
   texto: string;
 } {

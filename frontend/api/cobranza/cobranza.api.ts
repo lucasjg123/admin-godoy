@@ -8,7 +8,7 @@ export type EstadoPagos = {
 };
 
 // Respuesta de POST /cobranza/registrar-pago (201; los errores llegan como ApiError)
-export type SendReciboResponse = {
+export type RegistrarPagoResponse = {
   success: boolean; // salió todo (= email.success)
   // lo que quedó en la planilla; null en período personalizado (no se registra)
   registro_pagos: {
@@ -19,8 +19,8 @@ export type SendReciboResponse = {
 };
 
 // "Enviar recibo": el back arma el recibo, registra el pago en la planilla y lo manda por mail
-export async function sendRecibo(recibo: ReciboFormValues) {
-  const { data } = await api.post<SendReciboResponse>('/cobranza/registrar-pago', recibo);
+export async function registrarPago(recibo: ReciboFormValues) {
+  const { data } = await api.post<RegistrarPagoResponse>('/cobranza/registrar-pago', recibo);
 
   return data;
 }
