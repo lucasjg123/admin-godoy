@@ -10,7 +10,7 @@ const ReciboFooter = () => {
         </Button>
       </DialogClose>
 
-      <Button type='submit'>Enviar</Button>
+      <Button type='submit'>Vista previa</Button>
     </DialogFooter>
   );
 };

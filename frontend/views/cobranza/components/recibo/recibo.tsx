@@ -60,7 +60,7 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
     const pdf = await getVistaPrevia(data);
 
     if (!pdf) return;
-    toast.success('Recibo generado');
+    toast.success('Vista previa generada');
 
     const url = window.URL.createObjectURL(pdf);
     window.open(url, '_blank');
@@ -117,7 +117,7 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title='¿Desea enviar el recibo por correo?'
+        title='¿Enviar el recibo por mail y registrar el pago?'
         confirmText='Enviar'
         onConfirm={handleSend}
       />
