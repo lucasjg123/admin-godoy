@@ -53,10 +53,11 @@ mail/ printer/ prisma/    servicios de apoyo (mail, PDF, base)
 
 ```
 app/                 solo rutas de Next: cada page.tsx muestra su vista
-  page.tsx           → views/cobranza
+  page.tsx           "/" redirige a /cobranza (no tiene pantalla propia; decidido el 2026-12-14)
+  cobranza/page.tsx  → views/cobranza
   expensas/page.tsx  → views/expensas
 views/<vista>/       PANTALLAS: <vista>.view.tsx · components/ · hooks/ (solo si hacen falta) · lógica de pantalla (.ts)
-  cobranza/          "/": buscador, tabla de deptos, modal del recibo, panel de titulares, periodo, resultado-envio
+  cobranza/          "/cobranza": buscador, tabla de deptos, modal del recibo, panel de titulares, periodo, resultado-envio
   expensas/          lista de expensas, panel de gasto común, envío masivo, edificio.store
 api/                 TODO LO QUE HABLA CON EL BACK (espejo de los módulos de Nest): axios.ts · api-error.ts
   <módulo>/          <módulo>.api.ts · <módulo>.hooks.tsx · <singular>.schema.ts · <módulo>.store.ts

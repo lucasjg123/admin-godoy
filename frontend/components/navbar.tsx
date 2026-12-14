@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/navigation-menu"
 
 
-// expensas - recibo - 
+// expensas - cobranza
 
 export function NavBar() {
   return (
@@ -26,7 +26,7 @@ export function NavBar() {
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/" className="bg-black">Recibo</Link>
+            <Link href="/cobranza" className="bg-black">Cobranza</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>

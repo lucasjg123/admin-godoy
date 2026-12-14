@@ -1,5 +1,6 @@
-import CobranzaView from '@/views/cobranza/cobranza.view';
+import { redirect } from 'next/navigation';
 
+// "/" no tiene pantalla propia: la principal es cobranza.
 export default function Page() {
-  return <CobranzaView />;
+  redirect('/cobranza');
 }
