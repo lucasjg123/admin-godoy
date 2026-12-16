@@ -1,8 +1,8 @@
 'use client';
 
 import { Card } from '@/components/ui/card';
-import Menu from './components/menu';
-import Tabla from './components/tabla-deptos';
+import Buscador from './components/buscador';
+import TablaDeptos from './components/tabla-deptos';
 import { useSearchDepartamentos } from '@/api/departamentos/departamentos.hooks';
 import { useState } from 'react';
 import { Departamento } from '@/api/departamentos/departamento.schema';
@@ -29,12 +29,12 @@ export default function Home() {
 
   return (
     <Card className='max-w-7xl mx-auto mt-5'>
-      <Menu
+      <Buscador
         onSearch={search}
         onClickPanel={() => setOpenPanel(true)}
         dialogOpen={dialogOpen}
       />
-      <Tabla
+      <TablaDeptos
         data={departamentos}
         loading={loading}
         selected={selectedDepto}

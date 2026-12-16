@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Departamento } from '@/api/departamentos/departamento.schema';
 
-type TablaProps = {
+type TablaDeptosProps = {
   data: Departamento[];
   loading: boolean;
   selected: Departamento | null;
@@ -19,7 +19,7 @@ type TablaProps = {
   onRadioSelect: (depto: Departamento) => void;
 };
 
-const Tabla = ({ data, selected, onRowClick, onRadioSelect }: TablaProps) => {
+const TablaDeptos = ({ data, selected, onRowClick, onRadioSelect }: TablaDeptosProps) => {
   return (
     <CardContent>
       <Table>
@@ -69,4 +69,4 @@ const Tabla = ({ data, selected, onRowClick, onRadioSelect }: TablaProps) => {
   );
 };
 
-export default Tabla;
+export default TablaDeptos;

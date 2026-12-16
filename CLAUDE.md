@@ -57,7 +57,7 @@ app/                 solo rutas de Next: cada page.tsx muestra su vista
   cobranza/page.tsx  → views/cobranza
   expensas/page.tsx  → views/expensas
 views/<vista>/       PANTALLAS: <vista>.view.tsx · components/ · features/ · hooks/ (solo si hacen falta) · lógica de pantalla (.ts)
-  cobranza/          "/cobranza": components/ (menu, tabla-deptos) · features/recibo (modal, periodo, resultado-envio) · features/titulares (modal)
+  cobranza/          "/cobranza": components/ (buscador, tabla-deptos) · features/recibo (modal, periodo, resultado-envio) · features/titulares (modal)
   expensas/          lista de expensas, panel de gasto común, envío masivo, edificio.store
 api/                 TODO LO QUE HABLA CON EL BACK (espejo de los módulos de Nest): axios.ts · api-error.ts
   <módulo>/          <módulo>.api.ts · <módulo>.hooks.tsx · <singular>.schema.ts · <módulo>.store.ts

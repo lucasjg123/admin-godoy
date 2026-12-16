@@ -15,13 +15,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useEdificios } from '@/api/edificios/edificios.hooks';
 
-type MenuProps = {
+type BuscadorProps = {
   onSearch: (filters: SearchFilters) => void;
   onClickPanel: () => void;
   dialogOpen: boolean;
 };
 
-const Menu = ({ onSearch, onClickPanel, dialogOpen }: MenuProps) => {
+const Buscador = ({ onSearch, onClickPanel, dialogOpen }: BuscadorProps) => {
   const { edificios, error, loading } = useEdificios();
   const [filters, setFilters] = useState<SearchFilters>({
     nombre: '',
@@ -121,4 +121,4 @@ const Menu = ({ onSearch, onClickPanel, dialogOpen }: MenuProps) => {
   );
 };
 
-export default Menu;
+export default Buscador;
