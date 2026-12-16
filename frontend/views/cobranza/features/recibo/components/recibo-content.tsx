@@ -1,6 +1,6 @@
 import { Departamento } from '@/api/departamentos/departamento.schema';
-import ContentLeft from './content/content-left';
-import ContentRight from './content/content-right';
+import ContentLeft from './content-left';
+import ContentRight from './content-right';
 
 type Props = {
   depto: Departamento;

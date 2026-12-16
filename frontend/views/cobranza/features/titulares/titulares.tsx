@@ -5,7 +5,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import Tabla from './tabla/tabla';
+import Tabla from './components/tabla';
 import { Departamento } from '@/api/departamentos/departamento.schema';
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 
 // traer id dpeto o depto
 
-const Panel = ({ depto, onClose }: Props) => {
+const Titulares = ({ depto, onClose }: Props) => {
   return (
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className='sm:max-w-3xl'>
@@ -31,4 +31,4 @@ const Panel = ({ depto, onClose }: Props) => {
   );
 };
 
-export default Panel;
+export default Titulares;

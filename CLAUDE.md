@@ -56,8 +56,8 @@ app/                 solo rutas de Next: cada page.tsx muestra su vista
   page.tsx           "/" redirige a /cobranza (no tiene pantalla propia; decidido el 2026-12-14)
   cobranza/page.tsx  → views/cobranza
   expensas/page.tsx  → views/expensas
-views/<vista>/       PANTALLAS: <vista>.view.tsx · components/ · hooks/ (solo si hacen falta) · lógica de pantalla (.ts)
-  cobranza/          "/cobranza": buscador, tabla de deptos, modal del recibo, panel de titulares, periodo, resultado-envio
+views/<vista>/       PANTALLAS: <vista>.view.tsx · components/ · features/ · hooks/ (solo si hacen falta) · lógica de pantalla (.ts)
+  cobranza/          "/cobranza": components/ (menu, tabla-deptos) · features/recibo (modal, periodo, resultado-envio) · features/titulares (modal)
   expensas/          lista de expensas, panel de gasto común, envío masivo, edificio.store
 api/                 TODO LO QUE HABLA CON EL BACK (espejo de los módulos de Nest): axios.ts · api-error.ts
   <módulo>/          <módulo>.api.ts · <módulo>.hooks.tsx · <singular>.schema.ts · <módulo>.store.ts
@@ -66,6 +66,7 @@ components/ hooks/ lib/ types/    compartido (navbar, confirm-dialog, ui/ de sha
 ```
 
 - **Dependencias:** `app/ → views/ → api/ → back`. `api/` nunca importa de `views/`; las vistas no se importan entre sí; entre módulos de `api/`, la misma regla del back (cobranza usa a recibos, nunca al revés).
+- **`components/` o `features/`** (decidido el 2026-12-16): si solo recibe props y dibuja o avisa, va en `components/`; si resuelve una tarea de punta a punta (formulario, estado, llamadas al back), va en `features/<tarea>/`, con su entrada `<tarea>.tsx`, su lógica `.ts` y sus `components/`. Si otra vista la necesita, se sube a un `features/` compartido, nunca a `views/` (ahí cada carpeta es una pantalla con ruta).
 - **Hooks:** si llaman al back (`useSendRecibo`, `useExpensa`) van en `api/<módulo>/`; si manejan el comportamiento de una pantalla (`useSendExpensasMasivo`) van en `views/<vista>/hooks/`. El hook nunca hace HTTP: llama a la función de `<módulo>.api.ts`.
 - **Stores:** si guardan datos del back (`expensas.store`) van en `api/`; si guardan estado de la pantalla (`edificio.store`, edificio elegido) van en la vista.
 - **Pensando en Angular:** la lógica que no necesita React va en `.ts` comunes (sin hooks), así pasa tal cual. `api/<módulo>/` ≈ service con `HttpClient`; `views/` ≈ componentes de cada pantalla.

@@ -6,8 +6,8 @@ import Tabla from './components/tabla-deptos';
 import { useSearchDepartamentos } from '@/api/departamentos/departamentos.hooks';
 import { useState } from 'react';
 import { Departamento } from '@/api/departamentos/departamento.schema';
-import Recibo from './components/recibo/recibo';
-import Panel from './components/panel/panel';
+import Recibo from './features/recibo/recibo';
+import Titulares from './features/titulares/titulares';
 import { toast } from 'sonner';
 
 export default function Home() {
@@ -45,7 +45,7 @@ export default function Home() {
         <Recibo depto={selectedDepto} onClose={() => setOpenRecibo(false)} />
       )}
       {openPanel && selectedDepto && (
-        <Panel depto={selectedDepto} onClose={() => setOpenPanel(false)} />
+        <Titulares depto={selectedDepto} onClose={() => setOpenPanel(false)} />
       )}
     </Card>
   );

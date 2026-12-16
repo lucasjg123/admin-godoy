@@ -8,17 +8,17 @@ import {
 } from '@/components/ui/dialog';
 import { Departamento } from '@/api/departamentos/departamento.schema';
 import { useForm, FormProvider } from 'react-hook-form';
-import ReciboFooter from './recibo-footer';
-import ReciboContent from './recibo-content';
+import ReciboFooter from './components/recibo-footer';
+import ReciboContent from './components/recibo-content';
 import { ReciboFormValues, reciboSchema } from '@/api/recibos/recibo.schema';
-import { periodoPorDefecto } from '@/views/cobranza/periodo';
+import { periodoPorDefecto } from './periodo';
 import { useVistaPrevia } from '@/api/recibos/recibos.hooks';
 import { useRegistrarPago } from '@/api/cobranza/cobranza.hooks';
 import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { resultadoEnvio } from '@/views/cobranza/resultado-envio';
+import { resultadoEnvio } from './resultado-envio';
 
 type ReciboProps = {
   depto: Departamento;
