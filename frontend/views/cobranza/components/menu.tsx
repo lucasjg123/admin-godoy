@@ -113,7 +113,7 @@ const Menu = ({ onSearch, onClickPanel, dialogOpen }: MenuProps) => {
           Buscar
         </Button>
         <Button className='me-3' onClick={() => onClickPanel()}>
-          Panel
+          Titulares
         </Button>
         <Button onClick={handleClear}>Limpiar</Button>
       </CardAction>
