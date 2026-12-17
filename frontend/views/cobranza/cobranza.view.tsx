@@ -10,12 +10,14 @@ import Recibo from './features/recibo/recibo';
 import Titulares from './features/titulares/titulares';
 import { toast } from 'sonner';
 
-export default function Home() {
+export default function CobranzaView() {
+  // busqueda de departamentos
   const { departamentos, search, loading } = useSearchDepartamentos();
+
+  // depto elegido (null = ninguno)
   const [selectedDepto, setSelectedDepto] = useState<Departamento | null>(null);
-  const [openRecibo, setOpenRecibo] = useState(false);
-  const [openPanel, setOpenPanel] = useState(false);
-  const dialogOpen = openRecibo || openPanel;
+  // modal abierto (null = ninguno)
+  const [modal, setModal] = useState<'recibo' | 'titulares' | null>(null);
 
   const handleRowClick = (depto: Departamento) => {
     if (!depto.departamentos_titulares[0]?.titulares.email_tit) {
@@ -24,15 +26,16 @@ export default function Home() {
     }
 
     setSelectedDepto(depto);
-    setOpenRecibo(true);
-  };  
+    setModal('recibo');
+  };
 
   return (
     <Card className='max-w-7xl mx-auto mt-5'>
       <Buscador
         onSearch={search}
-        onClickPanel={() => setOpenPanel(true)}
-        dialogOpen={dialogOpen}
+        onClickPanel={() => setModal('titulares')}
+        titularesDisabled={!selectedDepto}
+        dialogOpen={modal !== null}
       />
       <TablaDeptos
         data={departamentos}
@@ -41,11 +44,15 @@ export default function Home() {
         onRowClick={handleRowClick}
         onRadioSelect={setSelectedDepto}
       />
-      {openRecibo && selectedDepto && (
-        <Recibo depto={selectedDepto} onClose={() => setOpenRecibo(false)} />
-      )}
-      {openPanel && selectedDepto && (
-        <Titulares depto={selectedDepto} onClose={() => setOpenPanel(false)} />
+      {selectedDepto && (
+        <>
+          {modal === 'recibo' && (
+            <Recibo depto={selectedDepto} onClose={() => setModal(null)} />
+          )}
+          {modal === 'titulares' && (
+            <Titulares depto={selectedDepto} onClose={() => setModal(null)} />
+          )}
+        </>
       )}
     </Card>
   );

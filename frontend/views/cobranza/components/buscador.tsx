@@ -18,10 +18,16 @@ import { useEdificios } from '@/api/edificios/edificios.hooks';
 type BuscadorProps = {
   onSearch: (filters: SearchFilters) => void;
   onClickPanel: () => void;
+  titularesDisabled: boolean;
   dialogOpen: boolean;
 };
 
-const Buscador = ({ onSearch, onClickPanel, dialogOpen }: BuscadorProps) => {
+const Buscador = ({
+  onSearch,
+  onClickPanel,
+  titularesDisabled,
+  dialogOpen,
+}: BuscadorProps) => {
   const { edificios, error, loading } = useEdificios();
   const [filters, setFilters] = useState<SearchFilters>({
     nombre: '',
@@ -112,7 +118,11 @@ const Buscador = ({ onSearch, onClickPanel, dialogOpen }: BuscadorProps) => {
         <Button onClick={handleSearch} className='me-3'>
           Buscar
         </Button>
-        <Button className='me-3' onClick={() => onClickPanel()}>
+        <Button
+          className='me-3'
+          onClick={() => onClickPanel()}
+          disabled={titularesDisabled}
+        >
           Titulares
         </Button>
         <Button onClick={handleClear}>Limpiar</Button>
